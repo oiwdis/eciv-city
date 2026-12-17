@@ -114,7 +114,7 @@ function strike(g,car,kind,contact,part,id=g.weapon,scale=1,player=true){
   g.damage.hit(contact,false,id)
  }
  const amount=(brush[id]??.12)*scale
- hurtCar(g,car,amount*(kind==='metal'?1:kind==='glass'?.46:.27))
+ hurtCar(g,car,amount*(kind==='metal'?1:kind==='glass'?.46:.27),player)
  car.swerve=1
  if(car.cop&&player)g.crime(.45)
 }
@@ -225,7 +225,7 @@ export function makeAuto(g){
   for(const [v,dv] of [[c,deltaA],[b,deltaB]]){
    if(v.damage>=1)continue
    crash(v,min(42,dv*1.53),point,v===c?ca:cb)
-   hurtCar(g,v,min(.65,dv*.014))
+   hurtCar(g,v,min(.65,dv*.014),c===g.car||b===g.car)
    v.hit=.32
   }
   if(d<64){

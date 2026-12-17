@@ -21,6 +21,7 @@ import {makeSignals} from './signals.js'
 import {makeCity} from './city.js'
 import {createLibrary} from './library.js'
 import {makeAir} from './air.js'
+import {makeWildlife} from './wildlife.js'
 import {Sound,stations} from './audio.js'
 import {display} from './display.js'
 import {lighting} from './light.js'
@@ -47,7 +48,9 @@ const ammo=(key,initial)=>initial.map((v,i)=>{
 let reloading=false
 const options=['grade','scale','upscale','volume','station','blood','sensitivity','uiScale','colorblind','subtitleScale','idleFade','reduceMotion','invertY']
 const exp=expansionState(saved)
+const count=value=>Number.isSafeInteger(value)&&value>=0?value:0
 const g={exp,hero:exp.hero,device:0,switchWheel:false,
+ kills:{humans:count(saved?.kills?.humans),animals:count(saved?.kills?.animals)},
  uiScale:clamp(Number(saved?.uiScale)||1,.8,1.3),subtitleScale:[1,1.2,1.4].includes(saved?.subtitleScale)?saved.subtitleScale:1,
  colorblind:!!saved?.colorblind,idleFade:saved?.idleFade!==false,reduceMotion:!!saved?.reduceMotion,invertY:!!saved?.invertY,
  reloadWorld(mode){
@@ -75,7 +78,7 @@ const g={exp,hero:exp.hero,device:0,switchWheel:false,
   try{
    exp.styles[g.hero]=g.outfit
    const data={played:g.hasSave,exp,version:3,completed:g.completed,introDone:g.introDone,bankCooldowns:g.banks?.cooldowns||saved?.bankCooldowns||{}}
-   for(const k of ['progress','bank','money','clips','reserve','outfit','garage','found','jumps','fares',...options])data[k]=g[k]
+   for(const k of ['progress','bank','money','clips','reserve','outfit','garage','found','jumps','fares','kills',...options])data[k]=g[k]
    localStorage.setItem(key,JSON.stringify(data));return true
   }catch{g.notify('Local saving unavailable');return false}
  },
@@ -134,6 +137,7 @@ async function setup(){
  g.strike=makeStrike(g);g.actions=makeActions(g);g.labels=makeLabels(g)
  studio=cameraTools(g,hud,renderer.renderer,render);g.closePhoto=studio.close;g.openPhoto=studio.open
  g.life=makeLife(g);g.saga=makeSaga(g)
+ g.wildlife=makeWildlife(g)
  sound.volume(g.volume/100)
 }
 function weather(dt){
@@ -200,6 +204,7 @@ function logic(dt){
  }else if(!g.car)updatePlayer(g,dt)
  if(!title&&!g.death)updateJob(g,dt)
  g.space.update(dt);updateWorld(g,dt);g.combat.update(dt);g.ragdolls.update(dt);g.strike.update(dt);g.toss.update(dt);g.damage.update(dt)
+ if(!title)g.wildlife.update(dt)
  if(!title){g.banks.update(dt);g.crew.update(dt);g.saga?.update(dt);g.life?.update(dt)}
  g.actions.refresh()
  if(!title&&!g.death){
@@ -218,6 +223,7 @@ function render(){
  g.signals.update(p.x,p.z,g.t,g.night,g.wet,detail)
  g.props(p.x,p.z)
  g.air.update(p.x,p.z,g.t,g.night,g.weather,detail)
+ g.wildlife.draw()
  // When the boom is folded into the avatar, hide it for that draw only.
  const actor=g.player.model,shown=actor.visible
  if(shown&&!g.car&&!g.menu&&!g.death&&hypot(camera.position.x-p.x,camera.position.z-p.z)<.51)actor.visible=false

@@ -357,11 +357,11 @@ function patrol(g,c,d,dt){
  if(dry(x,z)&&!wallContact(g,c,x,z)){c.x=x;c.z=z}
  else{c.speed=0;c.track=null}
 }
-export function hurtCar(g,c,amount){
+export function hurtCar(g,c,amount,byPlayer=false){
  if(c.damage>=1)return
  c.damage=clamp(c.damage+amount)
 
- if(c.damage>=1){c.speed=0;c.fire=2.2;c.traffic=false}
+ if(c.damage>=1){c.speed=0;c.fire=2.2;c.traffic=false;c.playerWreck=byPlayer}
 }
 function updateCars(g,dt){
  const p=g.player

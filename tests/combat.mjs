@@ -6,6 +6,7 @@ import {human} from '../source/models.js'
 import {makeCombat} from '../source/combat.js'
 import {initPlayer,updatePlayer,reload,caps} from '../source/play.js'
 import {pose} from '../source/world.js'
+import {makeWildlife} from '../source/wildlife.js'
 
 const V=T.Vector3,dt=1/60
 let count=0
@@ -116,6 +117,30 @@ check('contact follows the animated region and the blood switch',()=>{
   if(g.blood)assert.ok(drop.p.distanceTo(n.lastImpact.point)<.0001)
   else assert.equal(drop,undefined)
  }
+})
+check('a lethal player hit counts once and nonlethal hits do not count',()=>{
+ const {g,add}=scene(),n=add()
+ g.hit(n,44)
+ assert.equal(g.kills?.humans||0,0)
+ g.hit(n,56);g.hit(n,56)
+ assert.deepEqual(g.kills,{humans:1,animals:0})
+})
+check('aimed wildlife hits respect closer walls and count once',()=>{
+ const {g,step}=scene()
+ g.wildlife=makeWildlife(g)
+ const bird={x:0,y:0,z:-5,kind:'pigeon'}
+ g.wildlife.animals.push(bird)
+ g.camera.lookAt(new V(0,.19,-5))
+ g.strike.trace=()=>({distance:1,point:new V(0,1,-1),apply(){}})
+ g.tap=true;step()
+ assert.equal(bird.deadAt,undefined)
+ g.strike.trace=()=>null
+ step(30)
+ g.tap=true;step()
+ assert.ok(bird.deadAt>0)
+ step(30)
+ g.tap=true;step()
+ assert.deepEqual(g.kills,{humans:0,animals:1})
 })
 check('nearer geometry occludes characters and applies one surface effect',()=>{
  const {g,step,add}=scene(),n=add()

@@ -201,6 +201,9 @@ function checkRooftops(g){
 }
 try{
  const fresh=await boot()
+ assert.deepEqual(fresh.kills,{humans:0,animals:0})
+ save({kills:{humans:-1,animals:'42'}})
+ assert.deepEqual((await boot()).kills,{humans:0,animals:0})
  assert.equal(fresh.grade,1);assert.equal(fresh.blood,true);assert.equal(fresh.hero,0)
  assert.equal(fresh.outfit,0);assert.equal(fresh.money,350)
  for(const grade of [0,1,2,3]){save({grade});assert.equal((await boot()).grade,grade)}
@@ -213,6 +216,8 @@ try{
   garage:{type:'sedan',color:0x453f24},reserve:[0,0,91,92,93,94],clips:[0,0,9,11,4,17],bankCooldowns:{155:Date.now()+60000}}
  save(old)
  const g=world(await boot()),life=g.life,e=g.exp
+ assert.deepEqual(g.kills,{humans:0,animals:0})
+ g.kills={humans:7,animals:12}
  const {open,menu,item,choose,place,use}=controls(g)
  assert.ok(g.introDone);assert.equal(g.grade,1);assert.equal(g.hero,0)
  assert.ok(e.homes.maris&&e.homes.coralHome);assert.ok(e.mail.length&&e.feed.length)
@@ -355,6 +360,7 @@ try{
  assert.equal(e.mail.length,18)
  assert.ok(g.save())
  const saved=record(),loaded=world(await boot()),again=controls(loaded)
+ assert.deepEqual(loaded.kills,{humans:7,animals:12})
  for(const k of ['hero','styles','looks','feed','mail','owned','tools','enhanced','tint','afterlight'])assert.deepEqual(loaded.exp[k],saved.exp[k],k)
  for(const k of ['grade','bank','money','reserve','garage','outfit','clips','progress','blood'])assert.deepEqual(loaded[k],saved[k],k)
  assert.equal(loaded.hero,1);assert.equal(loaded.outfit,3)

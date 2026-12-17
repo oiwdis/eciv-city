@@ -1,6 +1,9 @@
 // Run with node outputs/tests/contacts.mjs. No browser, server or asset fetches.
 import assert from 'node:assert/strict'
 import {beginCars,impactPeople,blast,wallContact,inVehicle,sweep} from '../source/contacts.js'
+import {hurtCar} from '../source/world.js'
+import {Scene} from '../source/three.module.min.js'
+import {makeWildlife} from '../source/wildlife.js'
 
 let checks=0
 const test=(label,fn)=>{fn();checks++;console.log('pass',label)}
@@ -35,6 +38,82 @@ test('slow contact knocks down and dents, without lethal damage',()=>{
  assert.ok(s.part('dent').force>.09&&s.part('dent').force<.2)
  assert.ok(s.c.damage>0&&s.c.speed<3)
  assert.ok(!s.part('crime'))
+ assert.equal(s.g.kills?.humans||0,0)
+})
+test('only player vehicle fatalities count, once per victim',()=>{
+ for(const own of [true,false]){
+  const s=setup({speed:36})
+  if(!own){s.g.car=null;s.player.x=20}
+  s.update()
+  assert.ok(s.victim.hp<=0)
+  s.update()
+  assert.equal(s.g.kills?.humans||0,own?1:0)
+ }
+})
+test('explosion credit follows the lethal vehicle damage, even after exit',()=>{
+ for(const player of [true,false]){
+  const {g,c,victim}=setup()
+  hurtCar(g,c,1,player)
+  g.car=null
+  blast(g,c,victim)
+  blast(g,c,victim)
+  assert.ok(victim.hp<=0)
+  assert.equal(g.kills?.humans||0,player?1:0)
+ }
+})
+function streetScene(x,z,settings){
+ const s=setup(settings),{g,c}=s
+ g.scene=new Scene()
+ g.solid=()=>false
+ g.people=[]
+ Object.assign(g.player,{x,z})
+ c.active=false
+ g.wildlife=makeWildlife(g)
+ g.wildlife.update(dt)
+ g.wildlife.draw()
+ const mesh=g.scene.getObjectByName('Street wildlife')
+ assert.ok(mesh.visible&&mesh.count>0&&mesh.count<=mesh.instanceMatrix.count)
+ assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+ c.active=true
+ return s
+}
+test('wildlife in three habitats can be struck in forward and reverse',()=>{
+ for(const [kind,x,z] of [['pigeon',-392,152],['gull',-900,-300],['rabbit',0,-900]]){
+  for(const speed of [35,-12]){
+   const {g,c,update}=streetScene(x,z,{speed})
+   const n=g.wildlife.animals.find(a=>a.kind===kind)
+   assert.ok(n,kind)
+   g.wildlife.animals.splice(0,g.wildlife.animals.length,n)
+   c.x=n.x;c.z=n.z+2.57*Math.sign(speed)
+   update();update()
+   assert.equal(n.deadAt,g.t)
+   assert.deepEqual(g.kills,{humans:0,animals:1})
+  }
+ }
+})
+test('wildlife ignores high vehicles and stationary cars, traffic earns no credit',()=>{
+ for(const [speed,height] of [[0,0],[25,2],[25,0]]){
+  const {g,c,update}=streetScene(-392,152,{speed,height})
+  const n=g.wildlife.animals[0]
+  g.car=null
+  c.x=n.x;c.z=n.z+2.57
+  update()
+  assert.equal(n.deadAt!=null,speed>0&&!height)
+  assert.equal(g.kills?.animals||0,0)
+ }
+})
+test('pigeons take flight near pedestrians and escape ground traffic',()=>{
+ const {g,c,update}=streetScene(-392,152,{speed:28})
+ g.car=null
+ const n=g.wildlife.animals[0]
+ Object.assign(g.player,{x:n.x+1,z:n.z})
+ for(let i=0;i<35;i++){g.t+=dt;g.wildlife.update(dt)}
+ assert.ok(n.lift>.55)
+ c.x=n.x;c.z=n.z+2.57
+ update()
+ assert.equal(n.deadAt,undefined)
+ g.t+=6;g.wildlife.update(dt)
+ assert.ok(!g.wildlife.animals.includes(n))
 })
 test('high contact transfers greater forward speed and vertical momentum',()=>{
  const s=setup({speed:22,side:.47});s.update()

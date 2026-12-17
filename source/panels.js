@@ -174,6 +174,13 @@ export function panels(g,t,open,back){
    txt(cash(g.money)+' cash    /    '+cash(g.bank)+' in the bank',L,y+435,15,mute,620)
    const u=L+408
    if(id==='stats'){
+    const {humans,animals}=g.kills
+    box(L,y+463,380,52,card,12)
+    for(const [i,[label,value]] of [['Total kills',humans+animals],['Humans',humans],['Animals',animals]].entries()){
+     const center=L+63+i*127
+     caps(label,center,y+478,mint,10,'center')
+     fit(String(value),center,y+499,112,19,paper,750,'center')
+    }
     for(const [i,[a,total,target]] of [['Afterlight',g.saga.done,15],['Harbor story',g.progress,7],['Hideouts',g.saga.data.raided.length,10],['Postcards',g.saga.data.notes.length,9],['Tide rings',g.found.length,12],['Stunt jumps',g.jumps.length,7]].entries()){
      const z=y+141+i*51
      txt(a,u,z,16,paper,680);txt(total+' / '+target,R,z,15,mint,720,'right')

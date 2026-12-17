@@ -101,7 +101,7 @@ export function fly(g,dt){
   if(c.hit<=0&&!broken&&Math.max(abs(c.speed),abs(c.vy))>3){
    const d=min(1,.016*abs(c.speed)+.022*abs(c.vy))
    g.auto.crash(c,abs(c.speed))
-   hurtCar(g,c,d)
+   hurtCar(g,c,d,true)
    g.sound.fx('crash',.84)
    g.shake=.32
   }
@@ -122,7 +122,7 @@ export function fly(g,dt){
   if(c.landedRoof||c.y<=.01||c.y>=maxY){
    if(c.y<maxY&&c.vy< -4.2){
     g.shake=.13;g.sound.fx('crash',.6)
-    hurtCar(g,c,.032*(-c.vy-4))
+    hurtCar(g,c,.032*(-c.vy-4),true)
    }
    c.vy=0
   }

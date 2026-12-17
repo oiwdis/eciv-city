@@ -5,7 +5,7 @@ import {dress} from './wardrobe.js'
 import {hasCabin,ejectDriver} from './cabin.js'
 import {reactToHit} from './combat.js'
 import {slope,footSurface} from './ground.js'
-import {blockedCar,wallContact,knock} from './contacts.js'
+import {blockedCar,wallContact,knock,damagePerson} from './contacts.js'
 import * as T from './three.module.min.js'
 import {human,vehicle} from './models.js'
 import {clamp,mix,turn,abs,dist,cos,sin,atan2,min,max,hypot,round,random,PI,pose,dry,hurtCar,paints} from './world.js'
@@ -390,7 +390,7 @@ function drive(g,dt){
  if(!carHit&&obstacle){
   if(c.hit<=0&&absV>3){
    g.disturbance={x,z,time:g.t}
-   g.auto.crash(c,absV,contact?.point);hurtCar(g,c,absV*.008);g.sound.fx('crash',clamp(absV/25));g.fx.burst('spark',x,.5,z);g.shake=clamp(absV*.016)
+   g.auto.crash(c,absV,contact?.point);hurtCar(g,c,absV*.008,true);g.sound.fx('crash',clamp(absV/25));g.fx.burst('spark',x,.5,z);g.shake=clamp(absV*.016)
   }
   c.hit=.42;c.side=0;c.speed=-v*.24;if(steer&&throttle)c.yaw-=steer*throttle*dt*.82
  }else if(!carHit){c.x=x;c.z=z}
@@ -481,7 +481,7 @@ export function initPlayer(g){
  }
  g.hit=(n,amount,hit)=>{
   if(n.hp<=0)return
-  n.hp-=amount;n.hit=.245;n.panic=10
+  damagePerson(g,n,amount,true);n.hit=.245;n.panic=10
   if(n.role==='civilian')g.crime(n.hp<=0?.84:.44,{victim:n})
   if(n.role==='cop')g.crime(n.hp<=0?1.18:.6,{victim:n})
   g.sound.fx('hit',.65)

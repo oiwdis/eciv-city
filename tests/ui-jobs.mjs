@@ -161,6 +161,15 @@ check('HUD shows current cash and ammo during a reload and differentiates entry 
  for(const label of ['$132,000','4 / 142','RELOADING','F   Carjack cruiser'])assert.ok(hud.includes(label))
  g.entry={mode:'exit'};assert.ok(draw().includes('Exiting vehicle…'))
 })
+check('kill totals briefly appear alongside the offscreen GPS distance',()=>{
+ const {g,p}=game(),{draw}=screen(g)
+ g.kills={humans:2,animals:4};g.lastKill=g.t
+ g.waypoint={x:p.x+100,z:p.z};g.project=()=>({x:0,y:0,z:2})
+ const hud=draw()
+ for(const label of ['KILLS','Humans 2   Animals 4','GPS   100 m'])assert.ok(hud.includes(label),label)
+ g.t+=3.6
+ assert.ok(!draw().includes('KILLS'))
+})
 function phoneGame(progress=3){
  const {g,p}=game()
  Object.assign(g,historyFrom({played:true,progress}),{

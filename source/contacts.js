@@ -60,6 +60,17 @@ export function knock(g,n,opts){
  n.recoverAt=g.t+opts.duration+.38
  g.ragdolls.start(n,{floor:player?g.inside?.a.y||0:n.y||0,...opts})
 }
+export function recordKill(g,kind){
+ g.kills??={humans:0,animals:0}
+ g.kills[kind]++
+ g.lastKill=g.t
+}
+// Count the lethal hit once, before the body is animated or recycled.
+export function damagePerson(g,n,amount,byPlayer){
+ if(n.hp<=0)return
+ n.hp-=amount
+ if(byPlayer&&n.hp<=0)recordKill(g,'humans')
+}
 export function blast(g,c,n){
  const dx=n.x-c.x,dz=n.z-c.z,d=hypot(dx,dz)
  if(d>7)return
@@ -69,7 +80,7 @@ export function blast(g,c,n){
  }else if(!g.los(c,n))return
  const s=(10-d)/max(.2,d),player=n===g.player
  if(player)g.hurt(135-d*13)
- else {n.hp-=max(0,155-d*12);n.panic=9}
+ else {damagePerson(g,n,max(0,155-d*12),c.playerWreck);n.panic=9}
  knock(g,n,{vx:d?dx*s:5,vz:dz*s,vy:6-d*.36,duration:2.6,dead:player?!g.hp:n.hp<=0})
 }
 export function impactPeople(g,c,dt){
@@ -79,6 +90,7 @@ export function impactPeople(g,c,dt){
  const v=min(55,d/dt)
  const own=c===g.car,inside=c.indoorId!==undefined
  if(inside&&(!g.inside||g.inside.b.id!==c.indoorId||g.inside.f))return
+ if(!inside&&c.y<.45)g.wildlife?.impact(c,dx,dz,v)
  const check=(n,player=false)=>{
   if(abs(n.x-c.x)>4+d||abs(n.z-c.z)>4+d||c.y>(n.y||0)+1.6||(n.y||0)>c.y+1.45)return
   if(!player&&!n.active)return
@@ -96,7 +108,7 @@ export function impactPeople(g,c,dt){
   const seen=own&&observer(g,n,n,n.role==='cop'?undefined:n)
   const harm=fast?min(108,v*3.25):min(6,v*1.1)
   if(player)g.hurt(harm)
-  else {n.hp-=harm;n.panic=8;n.hit=0}
+  else {damagePerson(g,n,harm,own);n.panic=8;n.hit=0}
   const push=fast?min(19,v*.59):max(1.45,v*.73)
   const away=hit.side*(fast?2.8:1.6),s=sin(c.yaw),co=cos(c.yaw)
   knock(g,n,{vx:dx/d*push+co*away,vz:dz/d*push-s*away,vy:fast?min(6.2,1.85+.17*v):.48,

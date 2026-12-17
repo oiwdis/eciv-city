@@ -16,7 +16,12 @@ export function instruments(g,t,chart,story){
   const title=g.inside?(g.inside.roof?'Rooftop':'Floor '+(g.inside.f+1)):abs(p.x)<460&&abs(p.z)<450?area(p.x,p.z):districtAt(p.x,p.z).name
   box(x,y,216,205,bg,17);stroke(x,y,216,205,'#e1fcff45',17)
   c.save();c.beginPath();c.roundRect(x+7,y+7,202,132,11);c.clip();chart.draw(x+7,y+7,202,132);c.restore()
-  caps(title,x+14,y+157,paper,10.5,'left',141);txt(clock(g),x+201,y+157,13,mint,735,'right')
+  if(g.t-g.lastKill<3.5){
+   caps('Kills',x+14,y+157,mint,11)
+   fit('Humans '+g.kills.humans+'   Animals '+g.kills.animals,x+201,y+157,143,13,paper,680,'right')
+  }else{
+   caps(title,x+14,y+157,paper,10.5,'left',141);txt(clock(g),x+201,y+157,13,mint,735,'right')
+  }
   for(const [i,v] of [g.hp,g.armor].entries()){
    const tone=i?'#8cbcff':v<25?coral:mint,u=x+14+99*i
    icon(i?'shield':'heart',u+7,y+183,16,tone,2.1)

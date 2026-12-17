@@ -54,6 +54,8 @@ const actors=g=>{
 }
 function select(g,origin,dir,limit,assist=false,options){
  let best=g.strike.trace(origin,dir,limit,options),depth=best?.distance||limit
+ const wildlife=g.wildlife?.trace(origin,dir,depth)
+ if(wildlife){best=wildlife;depth=wildlife.distance}
  for(const n of actors(g)){
   if(!n.active||n.hp<=0)continue
   let h=bodyContact(n,origin,dir,depth)

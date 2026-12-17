@@ -69,6 +69,7 @@ Start from the folder containing `site` and `source`. The esbuild command above 
 | `region.js`, `district-stream.js`, `arteries.js` | Stable building identities, cell recipes, residency, road markings and bridge geometry |
 | `quays.js`, `eastbank.js`, `airfield.js`, `farm.js` | District landmarks, homes, cargo, terminals, farms and secondary structures |
 | `habitat.js`, `signworks.js`, `verges.js`, `promenade.js`, `civicroom.js` | Canopies, fauna, industrial detailing, street approaches, clinic and station |
+| `wildlife.js`, `contacts.js` | Pigeon, gull and rabbit behavior, vehicle collisions and player kill counts |
 | `motors.js`, `pilot.js`, `wardrobe.js` | Fleet specifications, aviation, water movement and personal accessories |
 | `life.js`, `town.js` | Save migration, two leads, residences, commerce, phones, food stalls and companions |
 | `afterlight.js`, `saga.js`, `turf.js`, `clubrooms.js`, `saga-ui.js` | Chapters, cast, short scenes, checkpoint state machine, faction encounters, delivery, events and collectibles |
