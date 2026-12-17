@@ -1,6 +1,7 @@
 // Turn the current frame into a single indexed geometry without mutating game objects.
 // Keep off-camera casters near the lens and coarser city blocks for secondary rays.
 import * as T from './three.module.min.js'
+import {signalCycle} from './atlas.js'
 const V=T.Vector3, C=T.Color, M=T.Matrix4
 const {abs,min,max,sin,cos,floor,round}=Math
 const fract=x=>x-floor(x)
@@ -166,8 +167,8 @@ function surfaceLibrary(g,assets,owned){
  function fitting(attr,i,matrix){
   const tag=round(attr.getX(i)),metalness=attr.getY(i),roughness=attr.getZ(i)
   if(tag>0&&tag<6){
-   const go=(abs(matrix.elements[8])>.5)===(g.t%16>=8)
-   const on=tag===1?go:tag===2?!go&&g.t%8>7.36:tag===3?!go:tag===4?go:!go
+   const phase=signalCycle(g.t),same=(abs(matrix.elements[8])>.5)===(phase.axis==='x')
+   const on=tag===1?same&&phase.green:tag===2?same&&phase.amber:tag===3?!same||!phase.green&&!phase.amber:phase.green&&(tag===4?same:!same)
    const hue=tag===1?0x12e08b:tag===2?0xff9f22:tag===3?0xff1711:on?0xfff5ee:0xfc4f0f
    return add('light'+tag+on,{color:new C(hue).multiplyScalar(.2),emissive:new C(hue),emissiveIntensity:on?3.4:.009,roughness:.13})
   }

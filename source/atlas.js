@@ -106,6 +106,10 @@ export function parcel(x,z){
  if(cell)for(const a of cell)if(x>=a[0]&&z>=a[1]&&x<=a[2]&&z<=a[3])return a
 }
 function direct(x,z,u,v){return edges.get(code(x,z)*1e8+code(u,v))}
+export function roadKind(axis,lane,along){
+ const start=100*Math.floor(along/100)
+ return (axis==='z'?direct(lane,start,lane,start+100):direct(start,lane,start+100,lane))?.[4]
+}
 export function roadUnder(x,z,r=10.8){
  const u=round(x/100)*100,v=round(z/100)*100,dx=x-u,dz=z-v
  if(abs(dx)<=r&&abs(dz)<=r&&nodes.has(code(u,v)))return true
@@ -171,5 +175,11 @@ export function signalAt(x,z){
  if(abs(x)===900||abs(z)===900||neighbors(x,z).length<3)return false
  const area=districtAt(x,z).id
  return !!parcel(x,z)&&area!=='country'&&area!=='swamp'&&area!=='keys'
+}
+// Eight seconds to go, two to clear on amber and one with both roads red.
+// The simulation, street lamps and photo mode share the same clock.
+export function signalCycle(t){
+ const elapsed=t%11
+ return {axis:t%22<11?'z':'x',green:elapsed<8,amber:elapsed>=8&&elapsed<10,left:max(0,8-elapsed)}
 }
 

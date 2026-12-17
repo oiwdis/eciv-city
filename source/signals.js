@@ -1,5 +1,5 @@
 // ECIV • Four matching mast arms per junction. +Z faces approaching traffic.
-import {junctions as network,signalAt} from './atlas.js'
+import {junctions as network,signalAt,signalCycle} from './atlas.js'
 import * as T from './three.module.min.js'
 
 const PI=Math.PI,V=T.Vector3
@@ -100,7 +100,9 @@ function hardwareMaterial(u){
     `+s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       float tag=part.x;
-      bool go=abs(crossFlow-signalPhase)<.4;
+      bool activeAxis=abs(crossFlow-signalPhase)<.4;
+      bool go=activeAxis&&signalLeft>0.;
+      bool amber=activeAxis&&!go;
       float metalFinish=part.y;
       float polish=part.z;
       if(tag<.5){
@@ -119,7 +121,7 @@ function hardwareMaterial(u){
         // Recessed reflector with concentric prismatic ribs and LED emitters.
         vec2 uv=signalUV*2.-1.;
         float radius=length(uv);
-        bool on=tag<1.5?go:tag>2.5?!go:(!go&&signalLeft<.64);
+        bool on=tag<1.5?go:tag>2.5?!activeAxis:amber;
         vec3 hue=tag<1.5?vec3(.005,.71,.224):tag<2.5?vec3(1.,.36,.009):vec3(1.,.012,.008);
         float ring=.92+.08*cos(89.*radius)*(1.-smoothstep(.018,.05,fwidth(radius)));
         float profile=1.1-.46*radius*radius;
@@ -128,12 +130,13 @@ function hardwareMaterial(u){
         if(on)totalEmissiveRadiance+=hue*(3.9+.9*signalNight)*ring*profile*led;
         else totalEmissiveRadiance+=hue*.008*ring*led;
       }else if(tag<5.5){
-        bool walk=tag<4.5?go:!go;
+        bool walk=signalLeft>0.&&(tag<4.5?go:!go);
         vec2 uv=signalUV;
         bool number=uv.x>.59;
         float glyph=number?ceil(signalLeft)+1.:(walk?1.:0.);
         uv.x=number?(uv.x-.59)/.41:uv.x/.59;
         float mask=readPlate(vec2(glyph*100.,800.),vec2(100.),uv).r;
+        if(number&&signalLeft<=0.)mask=0.;
         mask*=smoothstep(.04,.13,uv.x)*(1.-smoothstep(.88,.96,uv.x));
         mask*=diodes(signalUV*vec2(34.,21.));
         vec3 lamp=walk?vec3(.81,1.,.96):vec3(1.,.043,.006);
@@ -455,8 +458,9 @@ export function makeSignals(scene){
   }
   const close=[31,46,61],middle=[74,112,151],far=[163,245,325]
   function update(x,z,t,night,wet,preset){
-    uniforms.signalPhase.value=t%16<8?0:1
-    uniforms.signalLeft.value=8-t%8
+    const phase=signalCycle(t)
+    uniforms.signalPhase.value=phase.green||phase.amber?(phase.axis==='z'?0:1):-1
+    uniforms.signalLeft.value=phase.left
     uniforms.signalRain.value=wet
     uniforms.signalNight.value=night
     for(const j of junctions){

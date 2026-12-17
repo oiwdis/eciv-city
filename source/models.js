@@ -1361,8 +1361,9 @@ function roadCar(b,base,model,paint){
           panel(0xb70d16,sign*x,sign*(x+.019),y,y+.031,.059,.004);
         }
       }
+      b.light=sign>0?5:6;
+      panel(0xff8613,sign*.826,sign*.943,top+.018,top+.058,.071);
       b.light=0;
-      panel(0xd07319,sign*.887,sign*.923,top+.024,top+.054,.064);
       b.coat=ABS;
       if(front){
         panel(INK,sign*.67,sign*.886,.228,.403,.021,-.041);
@@ -1916,6 +1917,9 @@ function distantCar(model,color,material,glassMaterial,custom){
     b.coat=LENS;
     b.light=1;b.box(0xf7faff,s*W*.62,h*.673,-L+.029,.437,.092,.047);
     b.light=2;b.box(0xea241e,s*W*.648,h*.802,L-.029,.497,.093,.047);b.light=0;
+    b.light=s>0?5:6;
+    for(const end of [-1,1])b.box(0xff8613,s*W*.886,h*(end<0?.673:.802),end*(L-.022),.136,.088,.048);
+    b.light=0;
   }
   if(kit==='fare'||kit==='rescue'||kit==='camper'||kit==='trail'||kit==='stake'||kit==='ladder'){
     b.coat=PAINT
@@ -2034,13 +2038,15 @@ export function vehicle(id='sedan',color,mods={}){
     lastSpeed=speed;lastTime=t;
     condition.x=clamp(condition.x+velocity*dt*.000255-dt*rain*.096,.012,.54);
     condition.y=damage;condition.z=mix(condition.z,rain,Math.min(1,dt*(rain>.3?.76:.063)));
-    const brake=acceleration<-3, flashing=(siren||model.kit==='rescue'&&occupied&&velocity>3)?((t*8|0)%2?3:4):0;
-    const lightKey=(night*21|0)+flashing*40+(brake?300:0)+(damage>.89?1000:0)+parts.failed*2000;
+    const brake=parts.braking||acceleration<-3, flashing=(siren||model.kit==='rescue'&&occupied&&velocity>3)?((t*8|0)%2?3:4):0;
+    const indicator=parts.indicator&&(t%.76)<.38?parts.indicator:0;
+    const lightKey=(night*21|0)+flashing*40+(brake?300:0)+(damage>.89?1000:0)+parts.failed*2000+indicator*10000;
     if(lightKey!==lastLamp){
       lastLamp=lightKey;
       for(const [attr,ids] of lightSets){
         for(const [id,kind,mask] of ids){
-          const amount=kind===1?.029+night*8:kind===2?.146+night*1.43+(brake?3.35:0):flashing===kind?8:.046;
+          const blink=kind>=5&&(indicator===2||indicator===(kind===5?1:-1))
+          const amount=kind===1?.029+night*8:kind===2?.146+night*1.43+(brake?3.35:0):blink||flashing===kind?8:.046;
           attr.setW(id,damage>.89||mask&parts.failed?0:amount);
         }
         attr.needsUpdate=true;

@@ -1,6 +1,7 @@
 // Afterlight owns a single finite-state contract at a time. No scene, avatar,
 // or room reference enters a save. All interactions use the shared E stack.
 import {dist,clamp,pose} from './world.js'
+import {joinTraffic} from './traffic.js'
 import {districts,byId,districtAt,roadAt,land} from './atlas.js'
 import {factions,episodes,delivery,postcards} from './afterlight.js'
 import {makeTurf,makeCargo,outside,floorPlace,passable} from './turf.js'
@@ -313,7 +314,8 @@ export function makeSaga(g){
   const s=scene
   if(s.task.kind==='chase'){
    const c=s.target
-   Object.assign(c,{reserved:false,noEntry:false,traffic:true,flow:'z',dir:s.task.dz,lane:round(c.x/100)*100,vmax:14,blocked:0,saga:'coasting'})
+   Object.assign(c,{reserved:false,noEntry:false,flow:'z',dir:s.task.dz,lane:round(c.x/100)*100,saga:'coasting'})
+   joinTraffic(c)
    s.target=null
   }
   if(s.guard){turf.clear('encounter',true);loseRep(s.task.faction,7)}

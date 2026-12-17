@@ -1,8 +1,10 @@
+import {startTraffic,driveTraffic} from './traffic.js'
+export {crossingSpeed} from './traffic.js'
 import {seaSurface} from './pilot.js'
 import {streetLife} from './streetlife.js'
-import {land,signalAt,districtAt} from './atlas.js'
+import {land,districtAt} from './atlas.js'
 import {spec,marine,airborne} from './motors.js'
-import {outer,edgePlace,spawnLane,turnLane,outsideCourse,footEntry,dispatchLane} from './roads.js'
+import {outer,edgePlace,spawnLane,outsideCourse,footEntry,dispatchLane} from './roads.js'
 import {installReports,advanceReport,clearMemory,course,entry,hidden,searchTimer} from './reports.js'
 import {street,slope} from './ground.js'
 import {impactPeople,blockedCar,knock,blast,wallContact} from './contacts.js'
@@ -104,10 +106,9 @@ function inSight(g,x,z){
 function resetTraffic(g,c,first=false){
  if(!first)g.auto.reset(c)
  delete c.indoorId
- c.corner=c.lastNode=null
  if(outer(g.player)){
   if(!spawnLane(g,c,first)){c.active=c.traffic=false;c.retry=g.t+.72;return}
-  Object.assign(c,{traffic:true,damage:0,fire:0,hit:0,alarm:0,swerve:0,driver:true,blocked:0,air:0,y:0,wreck:0})
+  startTraffic(g,c)
   return
  }
  c.active=true
@@ -123,8 +124,8 @@ function resetTraffic(g,c,first=false){
  }
  c.x=vertical?axis+side*3.15:span
  c.z=vertical?span:axis-side*3.15
- c.flow=vertical?'z':'x';c.dir=-side;c.lane=axis;c.speed=9+random()*5;c.vmax=abs(axis)===400?20:12+random()*4
- c.traffic=true;c.damage=0;c.fire=0;c.hit=0;c.alarm=0;c.swerve=0;c.driver=true;c.blocked=0;c.air=0;c.y=0;c.wreck=0
+ c.flow=vertical?'z':'x';c.dir=-side;c.lane=axis;c.speed=9+random()*5
+ startTraffic(g,c)
 }
 function createCar(g,id,x,z,yaw,color,mods={}){
  const s=spec(id),type=s.type
@@ -188,7 +189,7 @@ export function initWorld(g){
   const x=i<4?-400:100*((i*5)%9-4)
   const z=i<4?[119,72,32,186][i]:((i%8)-4)*100+25+((i*33)%52)
   const side=i<3||i%2===0?-1:1
-  const c=createCar(g,names[(i+5)%7],x+side*7,z,side<0?PI:0,paints[(i*3+5)%8])
+  const c=createCar(g,names[(i+5)%7],x+side*7.75,z,side<0?PI:0,paints[(i*3+5)%8])
   c.locked=i%3===0
  }
  for(let i=0;i<19;i++){
@@ -292,53 +293,6 @@ export function initWorld(g){
   g.heli.visible=false
  }
 }
-// Side roads and traffic turning back from the map boundary yield to
-// approaching vehicles on the highway. Keep the stopping line outside both lanes.
-export function crossingSpeed(g,c,next,gap,v){
- if(Math.abs(next)!==400||Math.abs(c.lane)===400||gap>36||gap<7)return v
- const longitudinal=c.flow==='z'
- const stop=Math.max(0,gap-10)
- const arrival=stop/Math.max(4,Math.abs(c.speed))
- for(const a of g.cars){
-  if(a===c||!a.active||a.type==='boat'||a.indoorId!==undefined)continue
-  const lateral=Math.abs((longitudinal?a.z:a.x)-next)
-  if(lateral>8.7)continue
-  const speed=-a.speed*(longitudinal?sin(a.yaw):cos(a.yaw))
-  if(abs(speed)<3)continue
-  const eta=(longitudinal?c.x-a.x:c.z-a.z)/speed
-  if(eta>=-.22&&eta<arrival+2.23)return min(v,stop*1.41)
- }
- return v
-}
-function driveTraffic(g,c,dt,d){
- if(d>175){resetTraffic(g,c);return}
- const z=c.flow==='z',u=c[c.flow],speed=c.speed
- let v=c.vmax*(1-.17*(c.flats||0))
- const next=100*(c.dir>0?Math.ceil(u/100):Math.floor(u/100)),gap=abs(next-u)
- const signal=signalAt(z?c.lane:next,z?next:c.lane)&&(g.t%16<8)!==z
- if(turnLane(c,dt,signal&&gap>9))return
- if(gap>9&&gap<24&&signal)v=gap<13?0:min(v,(gap-13)*1.6)
- if(d<33){
-  const p=g.player,along=(p[c.flow]-u)*c.dir,side=(z?p.x-c.x:p.z-c.z)
-  if(along>0&&along<16&&abs(side)<2.4){
-   v=0
-   if(c.blocked<=0){g.sound.fx('horn',clamp(1-d/38));c.blocked=3}
-   if(along>4&&speed>7)c.swerve=side>0?-1:1
-  }
-  if(g.t-g.danger<1.6){v=c.vmax*1.45;c.swerve=Math.sign(c.i%2-.5)}
- }
- for(const other of g.cars)if(other!==c&&other.active&&abs(z?other.x-c.x:other.z-c.z)<1.92){
-  const a=(other[c.flow]-u)*c.dir
-  if(a>0&&a<7.6)v=min(v,max(0,(a-4.8)*2.25))
-
- }
- v=crossingSpeed(g,c,next,gap,v)
- c.blocked-=dt;c.swerve=mix(c.swerve,0,dt*.85)
- c.speed=mix(speed,v,dt*(v<speed?5.8:1.4));c[c.flow]+=c.dir*c.speed*dt
- const axis=z?'x':'z'
- c[axis]=mix(c[axis],c.lane+(z?-1:1)*c.dir*3.15+c.swerve*3.3,dt*3.3)
- if(!dry(c.x,c.z)||abs(c[c.flow])>1220){resetTraffic(g,c);return}
-}
 function patrol(g,c,d,dt){
  if(d>160){c.active=false;c.model.visible=false;return}
  if(c.block||!g.stars||!g.last){c.speed=0;return}
@@ -397,7 +351,9 @@ function updateCars(g,dt){
    if(c.wreck&&c.fire<-15){if(c.pool)resetTraffic(g,c);else if(c.cop)c.active=false}
   }else if(!own&&c!==g.entry?.c){
    if(c.cop)patrol(g,c,d,dt)
-   else if(c.traffic)driveTraffic(g,c,dt,d)
+   else if(c.traffic){
+    if(d>175||!driveTraffic(g,c,dt))resetTraffic(g,c)
+   }
    else if(!c.reserved&&abs(c.speed)>.01)c.speed=mix(c.speed,0,dt*7)
   }
   if(!c.active){c.model.visible=false;continue}
@@ -419,6 +375,8 @@ function updateCars(g,dt){
   if(!m.visible)continue
   if(marine(c))c.y=seaSurface(c.x,c.z,g.t,g.wet)-.03
   else if(!own&&!airborne(c))c.y=c.indoorId!==undefined?.086:0
+  m.userData.parts.indicator=c.traffic?c.indicator:0
+  m.userData.parts.braking=c.traffic&&c.braking
   m.userData.parts.driverId=c.i*13+7
   if(c.type==='heli')m.userData.parts.landedRoof=!!c.landedRoof
   m.userData.parts.cabin=own?g.cabin?.pose:null
