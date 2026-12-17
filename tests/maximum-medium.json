@@ -1,0 +1,29 @@
+{
+  "version": "144.0.7559.97",
+  "measurements": {
+    "Medium": {
+      "walk": {
+        "fps": 60,
+        "n": 901,
+        "ms": 15017,
+        "webgpu": true,
+        "p95ms": 17.4,
+        "w": 1280,
+        "h": 800,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 60,
+        "n": 901,
+        "ms": 15017,
+        "webgpu": true,
+        "p95ms": 17.5,
+        "w": 1280,
+        "h": 800,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    }
+  },
+  "errors": [],
+  "outside": []
+}

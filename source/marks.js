@@ -1,0 +1,77 @@
+// Original 24-unit SVG paths. Same vectors at map, handset and radial-menu sizes.
+export const paths={
+ map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17',
+ pin:'M12 22S4 15 4 10a8 8 0 0116 0c0 5-8 12-8 12Zm-3-12a3 3 0 106 0 3 3 0 10-6 0',
+ job:'M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Zm4 0V4q0-1 1-1h6q1 0 1 1v3M2 12q10 4 20 0m-10 0v4',
+ star:'M12 2l3 6.6 7 1-5.1 5 .95 7L12 18l-6 3.6 1-7-5-5 7-1Z',
+ home:'M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9',
+ property:'M3 21h18M6 21V3h9v18m0-13h4v13M9 7h3m-3 4h3m-3 4h3',
+ shop:'M2 10l2-7h16l2 7a3 3 0 01-5 2q-2.5 3-5 0-2.5 3-5 0a3 3 0 01-5-2M4 14v7h16v-7M9 21v-5h6v5',
+ car:'M3 10l2-5q.4-1 2-1h10q1.6 0 2 1l2 5M2 10h20v8H2Zm2 8v2m16-2v2M5 14h3m8 0h3',
+ garage:'M2 21V8l10-5 10 5v13M6 21V10h12v11M6 14h12M6 18h12',
+ food:'M3 5V2m6 3V2M3 5v2q3 6 6 0V5M6 2v20M20 14h-5q0-10 5-12v20',
+ clothes:'M8 3L2 6l2 6 3-1v10h10V11l3 1 2-6-6-3Q12 10 8 3Z',
+ gear:'M5 20V7q0-2 2-2h10q2 0 2 2v13H5Zm4-15V3h6v2M5 10h14M9 15h6m-3-3v6',
+ bank:'M2 9l10-6 10 6ZM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20',
+ boat:'M2 19q2 3 5 1t5 0 5 0 5 0M6 17l-3-6 9-3 9 3-3 6M7 9V5h10v4M12 2v3m0 3v8',
+ plane:'M12 2q2 0 2 3v3l8 6v2l-8-3v5l2 2v2l-4-1-4 1v-2l2-2v-5l-8 3v-2l8-6V5q0-3 2-3Z',
+ heli:'M3 3h15m-8 0v4m-4 1h5q5 0 6 7H6q-5-3 0-7Zm11 4 5-3v-3M2 19h17m-11-4v4m5-4v4',
+ race:'M4 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0M4 8q4-2 8 0t8 0M10 3v10m5-9v10',
+ gang:'M3 7l5 2 4-6 4 6 5-2-2 10-7 5-7-5ZM8 13l4 3 4-3',
+ hideout:'M2 21l2-12 8-6 8 6 2 12H2Zm6 0v-6a4 4 0 018 0v6M12 7h.01',
+ cross:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
+ shield:'M12 2L3 6v5q0 7 9 11 9-4 9-11V6Z',
+ police:'M5 3l7 2 7-2 2 6-2 3q1 6-7 10-8-4-7-10L3 9ZM9 12h6m-3-3v6',
+ wheel:'M3 11a9 9 0 1018 0 9 9 0 10-18 0M12 2v9l-6 11m12 0-6-11-8-4m8 4 8-4M3 11h18',
+ contact:'M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21a8 7 0 0116 0Z',
+ contacts:'M5 3h13q2 0 2 2v14q0 2-2 2H5ZM3 7h3m-3 5h3m-3 5h3m4-8a2.5 2.5 0 105 0 2.5 2.5 0 10-5 0m-2 8q4.5-8 9 0',
+ chat:'M3 5q0-2 2-2h14q2 0 2 2v11q0 2-2 2H9l-6 4ZM7 8h10m-10 5h6',
+ mail:'M2 5h20v14H2ZM2 6l10 8 10-8',
+ arrow:'M3 12h17m-7-7 7 7-7 7',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',
+ check:'M3 12l6 6L21 5',close:'M5 5l14 14M19 5 5 19',plus:'M4 12h16M12 4v16',minus:'M4 12h16',
+ locate:'M4 12a8 8 0 1016 0 8 8 0 10-16 0M2 12h4m12 0h4M12 2v4m0 12v4M11 12h2',
+ layers:'M2 8l10-5 10 5-10 5ZM2 13l10 5 10-5M2 17l10 5 10-5',
+ filter:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7Zm6 6h4v4h-4Zm-6 6h4v4H7Z',
+ compass:'M2 12a10 10 0 1020 0 10 10 0 10-20 0m5 5 3-7 7-3-3 7Z',
+ clock:'M2 12a10 10 0 1020 0 10 10 0 10-20 0M12 6v6l4 2',
+ lock:'M5 10h14v11H5Zm3 0V7a4 4 0 018 0v3m-4 4v3',
+ feed:'M3 7h14l-4-4m5 4-4 4M21 17H7l4-4m-5 4 4 4',
+ camera:'M3 7h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V8q0-1 1-1ZM8 13a4 4 0 108 0 4 4 0 10-8 0',
+ controls:'M8 5h8q5 0 6 12 0 5-6 0l-1-2H9l-1 2q-6 5-6 0Q3 5 8 5ZM5 10h5M7.5 7v6M15 11h.2m2.4-2h.2',
+ save:'M4 3h13l4 4v14H3V3ZM7 3v6h9V3M7 21v-8h10v8',
+ swap:'M3 7h17l-4-4m5 14H4l4 4M3 7l4 4m14 6-4-4',
+ afterlight:'M2 14a10 10 0 0120 0ZM3 17h18M7 20h10',
+ story:'M12 6Q8 2 2 4v15q5-2 10 2 5-4 10-2V4q-6-2-10 2Zm0 0v15',
+ call:'M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 3-6 1C9 19 5 15 3 9Q1 3 4 3Z',
+ gps:'M2 11l20-9-9 20-2-9Z',
+ delivery:'M3 7l9-4 9 4v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7 5l9 5',
+ wallet:'M20 7H4Q1 3 8 3h9v4M3 5v15h17v-4m0-5V7m2 4h-7v5h7Z',
+ tool:'M21 7a6 6 0 01-8 6l-8 8-3-3 8-8a6 6 0 017-8l-4 4 4 4Z',
+ heart:'M12 21Q-2 11 4 5q4-4 8 1 4-5 8-1 6 6-8 16Z',
+ play:'M6 3l15 9-15 9Z',stop:'M6 5v14M17 5v14',exit:'M12 4H4v16h8M9 12h13m-5-5 5 5-5 5',
+ info:'M2 12a10 10 0 1020 0 10 10 0 10-20 0M12 11v6m0-10v.3',
+ audio:'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q6 7 0 14',
+ display:'M2 4h20v13H2Zm6 17h8m-4-4v4',
+ access:'M10 4a2 2 0 104 0 2 2 0 10-4 0M3 8l9 2 9-2m-9 2v5l-5 7m5-7 5 7',
+ stats:'M4 21v-6h3v6Zm7 0V9h3v12Zm7 0V3h3v18Z',
+ warn:'M12 2 1 21h22ZM12 9v5m0 3v.2',
+ eye:'M2 12q10-15 20 0-10 15-20 0Zm7 0a3 3 0 106 0 3 3 0 10-6 0',
+ wind:'M3 8h12a3 3 0 10-3-3M2 12h18m-15 4h7a3 3 0 11-3 3',
+ w0:'M4 13V8q0-3 4-2V5q0-3 4-1 3-2 4 1 4-1 4 2v8l-3 6H8l-5-7q-1-3 4-2l4 2m-3-8v4m4-6v6m4-5v5',
+ w1:'M3 20l7-9L17 3q2-2 4 0 2 2 0 4l-9 7-8 7Zm0-3 4 4',
+ w2:'M2 6h20v5H11l-3 8H3l3-8H2Zm8 5v4h5v-4',
+ w3:'M2 8h18v5h-5l-1 7-4-1 1-6H8l-1 5H3l2-5H2Zm16 3h4',
+ w4:'M2 12l5-2h15v3H8l-5 4H2Zm8 1v2h6v-2',
+ w5:'M2 10h6V8h7v2h7v3h-8l2 5h-4l-2-5H8l-2 5H3l2-5H2Z',
+ w6:'M2 12h5l3-9 4 18 3-9h5',w7:'M12 2l9 5v10l-9 5-9-5V7ZM7 9l5 3 5-3m-5 3v6'
+}
+for(const [a,b] of Object.entries({jobs:'job',house:'home',phone:'call',player:'contact',shirt:'clothes',settings:'filter',flag:'race',vehicle:'car',mission:'job',talk:'chat',hide:'hideout',gangs:'gang'}))paths[a]=paths[b]
+const shapes=new Map()
+export function symbol(c,name,x,y,size,col,weight=1.85,fill=false){
+ if(typeof Path2D==='undefined')return
+ if(!shapes.has(name))shapes.set(name,new Path2D(paths[name]||paths.star))
+ c.save();c.translate(x,y);c.scale(size/24,size/24);c.translate(-12,-12)
+ c.lineCap='round';c.lineJoin='round';c.lineWidth=weight;c.strokeStyle=c.fillStyle=col
+ if(fill)c.fill(shapes.get(name));else c.stroke(shapes.get(name))
+ c.restore()
+}

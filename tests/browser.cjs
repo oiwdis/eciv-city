@@ -1,0 +1,60 @@
+// Disposable test entry point. The release never loads this directory.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url'),{execFileSync}=require('node:child_process')
+const {chromium}=require('playwright')
+const src=path.resolve(__dirname,'../source'),site=path.resolve(__dirname,'../site')
+const scratch=path.resolve(process.env.ECIV_TEST_DIR||'work')
+fs.mkdirSync(scratch,{recursive:true})
+const dir=fs.mkdtempSync(path.join(scratch,'eciv-test-'))
+require('./stage-shell.cjs')(site,dir)
+fs.symlinkSync(path.join(site,'packs'),path.join(dir,'packs'),'dir')
+const read=f=>fs.readFileSync(f,'utf8')
+const release=read(path.join(site,'eciv.js'))
+assert(!release.includes('window.QA')&&!release.includes('__game'))
+const input=read(path.join(src,'main.js'))+'\n'+read(path.join(__dirname,'scenarios.js'))
+execFileSync(process.env.ESBUILD||'esbuild',['--bundle','--format=iife','--target=chrome110,safari16.4','--outfile='+path.join(dir,'eciv.js')],{input,cwd:src})
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']})
+ try{
+  const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[]
+  page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
+  page.on('pageerror',e=>errors.push(e.stack))
+  page.on('request',req=>{if(!req.url().startsWith('file:'))errors.push(req.url())})
+  await page.addInitScript(()=>{let seed=531;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296})
+  const ready=()=>page.waitForSelector('#boot',{state:'detached',timeout:30000})
+  await page.goto(pathToFileURL(path.join(dir,'index.html')).href);await ready()
+  const groups=[]
+  groups.push(await page.evaluate(()=>QA.test()))
+  const state=await page.evaluate(()=>{QA.g.menu='pause';return [QA.g.money,QA.g.progress,QA.g.outfit,QA.g.garage,QA.g.clips,QA.g.reserve]})
+  await page.reload();await ready()
+  const restored=await page.evaluate(()=>[QA.g.money,QA.g.progress,QA.g.outfit,QA.g.garage,QA.g.clips,QA.g.reserve])
+  console.log('reload',restored)
+  assert.deepEqual(restored,state)
+  await page.evaluate(()=>{localStorage.clear()})
+  await page.reload();await ready()
+  groups.push(await page.evaluate(()=>QA.feel()))
+  await page.reload();await ready()
+  assert.equal(await page.evaluate(()=>QA.g.clips[2]),11)
+  for(const rows of groups){
+   console.log('PASS',rows.filter(r=>r[1]).length,'of',rows.length)
+   console.log('Failing checks',rows.filter(r=>!r[1]))
+  }
+  assert.equal(groups[0].length,32)
+  assert(groups.flat().every(row=>row[1]))
+  // Retire the first WebGL context before allocating another city.
+  await page.close()
+  const city=require('./city.cjs')
+  for(const test of [city.doors,city.interactions,city.impacts]){
+   const q=await browser.newPage({viewport:{width:1280,height:800}})
+   q.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
+   q.on('pageerror',e=>errors.push(e.stack))
+   q.on('request',r=>{if(!r.url().startsWith('file:'))errors.push(r.url())})
+   await q.addInitScript(()=>{let seed=531;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296})
+   await q.goto(pathToFileURL(path.join(dir,'index.html')).href)
+   await q.waitForSelector('#boot',{state:'detached',timeout:30000})
+   await city.prepare(q);await test(q);await q.close()
+  }
+  assert.deepEqual(errors,[])
+  console.log('No runtime errors or network requests')
+ }finally{await browser.close()}
+})()

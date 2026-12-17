@@ -1,0 +1,95 @@
+{
+  "version": "144.0.7559.97",
+  "measurements": {
+    "Low": {
+      "walk": {
+        "fps": 60.01,
+        "n": 481,
+        "ms": 8016,
+        "webgpu": true,
+        "p95ms": 17.5,
+        "w": 1080,
+        "h": 675,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 60,
+        "n": 481,
+        "ms": 8017,
+        "webgpu": true,
+        "p95ms": 17.5,
+        "w": 1080,
+        "h": 675,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    "Medium": {
+      "walk": {
+        "fps": 60,
+        "n": 481,
+        "ms": 8017,
+        "webgpu": true,
+        "p95ms": 17.5,
+        "w": 1280,
+        "h": 800,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 60,
+        "n": 480,
+        "ms": 8000,
+        "webgpu": true,
+        "p95ms": 17.5,
+        "w": 1280,
+        "h": 800,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    "High": {
+      "walk": {
+        "fps": 60.01,
+        "n": 481,
+        "ms": 8016,
+        "webgpu": true,
+        "p95ms": 17.3,
+        "w": 1649,
+        "h": 1030,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 60,
+        "n": 480,
+        "ms": 8001,
+        "webgpu": true,
+        "p95ms": 17.4,
+        "w": 1649,
+        "h": 1030,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    "Ultra": {
+      "walk": {
+        "fps": 56.88,
+        "n": 455,
+        "ms": 8000,
+        "webgpu": true,
+        "p95ms": 33.3,
+        "w": 1920,
+        "h": 1200,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 55.39,
+        "n": 444,
+        "ms": 8017,
+        "webgpu": true,
+        "p95ms": 33.3,
+        "w": 1920,
+        "h": 1200,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    }
+  },
+  "errors": [],
+  "outside": []
+}

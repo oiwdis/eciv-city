@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 100" role="img" aria-label="Eciv City">
+ <defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffce75"/><stop offset="1" stop-color="#ff705c"/></linearGradient></defs>
+ <path fill="url(#sun)" d="M4 48a45 45 0 0 1 90 0C64 36 43 68 4 48Zm1 8c34 16 58-12 88 0l-2 8C64 54 44 82 7 64Z"/>
+ <path fill="#62eed8" d="M10 73c32 10 51-13 77-2l-6 8c-20-6-41 12-60 4Zm20 17c17-2 29-9 43-5-13 11-29 12-43 5Z"/>
+ <g transform="translate(115 15) skewX(-10)" fill="#fff8ea">
+  <path d="M0 0h44v14H17v13h21v14H17v14h27v15H0Zm51 9 9-9h31l8 8v18H82V14H68v41h14V43h17v18l-9 9H59l-8-8ZM105 0h17v70h-17Zm22 0h18l8 46 9-46h18l-17 70h-21Z"/>
+  <path transform="translate(150 0) scale(.81 1)" d="M51 9 60 0h31l8 8v18H82V14H68v41h14V43h17v18l-9 9H59l-8-8ZM105 0h17v70h-17Zm23 0h49v15h-16v55h-17V15h-16Zm52 0h18l9 25 9-25h19l-19 43v27h-18V43Z"/>
+ </g>
+</svg>

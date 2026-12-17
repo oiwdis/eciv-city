@@ -1,0 +1,278 @@
+{
+  "chrome": "144.0.7559.97",
+  "viewport": [
+    1440,
+    900
+  ],
+  "deviceScaleFactor": 2,
+  "release": {
+    "Low": {
+      "walk": {
+        "fps": 60,
+        "n": 481,
+        "ms": 8017,
+        "p95ms": 17.6,
+        "w": 1224,
+        "h": 765,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 60,
+        "n": 480,
+        "ms": 8000,
+        "p95ms": 17.6,
+        "w": 1224,
+        "h": 765,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    "Medium": {
+      "walk": {
+        "fps": 60,
+        "n": 480,
+        "ms": 8000,
+        "p95ms": 17.4,
+        "w": 1612,
+        "h": 1008,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 60,
+        "n": 480,
+        "ms": 8000,
+        "p95ms": 17.3,
+        "w": 1612,
+        "h": 1008,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    "High": {
+      "walk": {
+        "fps": 35.43,
+        "n": 284,
+        "ms": 8016,
+        "p95ms": 34.1,
+        "w": 1821,
+        "h": 1138,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 34.87,
+        "n": 279,
+        "ms": 8001,
+        "p95ms": 34,
+        "w": 1821,
+        "h": 1138,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    }
+  },
+  "repeat": {
+    "High": {
+      "walk": {
+        "fps": 31,
+        "n": 249,
+        "ms": 8033,
+        "p95ms": 50,
+        "w": 1821,
+        "h": 1138,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 27.5,
+        "n": 220,
+        "ms": 8000,
+        "p95ms": 50.3,
+        "w": 1821,
+        "h": 1138,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    "Medium": {
+      "walk": {
+        "fps": 57.51,
+        "n": 461,
+        "ms": 8017,
+        "p95ms": 17.6,
+        "w": 1612,
+        "h": 1008,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 53.39,
+        "n": 428,
+        "ms": 8017,
+        "p95ms": 33.3,
+        "w": 1612,
+        "h": 1008,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    }
+  },
+  "locations": [
+    {
+      "name": "diner",
+      "n": 474,
+      "ms": 8000,
+      "fps": 59.25,
+      "p95": 17.399999999999636,
+      "dimensions": [
+        1612,
+        1008
+      ],
+      "status": "Saltrow Diner   /   Ground",
+      "grade": 1,
+      "gl": 0
+    },
+    {
+      "name": "office",
+      "n": 480,
+      "ms": 8000,
+      "fps": 60,
+      "p95": 17.200000000000728,
+      "dimensions": [
+        1612,
+        1008
+      ],
+      "status": "Offices 145   /   Ground",
+      "grade": 1,
+      "gl": 0
+    },
+    {
+      "name": "shards",
+      "n": 480,
+      "ms": 8000,
+      "fps": 60,
+      "p95": 17.100000000002183,
+      "dimensions": [
+        1612,
+        1008
+      ],
+      "status": {
+        "marks": 0,
+        "shards": 635,
+        "resting": 635,
+        "debris": 0,
+        "sprays": 0,
+        "dust": 0
+      },
+      "grade": 1,
+      "gl": 0
+    },
+    {
+      "name": "ride-day",
+      "n": 481,
+      "ms": 8016.5999999999985,
+      "fps": 60.000498964648365,
+      "p95": 17,
+      "dimensions": [
+        1612,
+        1008
+      ],
+      "status": "riding",
+      "grade": 1,
+      "gl": 0
+    },
+    {
+      "name": "ride-night",
+      "n": 480,
+      "ms": 8000.700000000004,
+      "fps": 59.994750459334774,
+      "p95": 17.400000000001455,
+      "dimensions": [
+        1612,
+        1008
+      ],
+      "status": "riding",
+      "grade": 1,
+      "gl": 0
+    }
+  ],
+  "physics": [
+    {
+      "name": "falls",
+      "n": 481,
+      "ms": 8016.599999999999,
+      "fps": 60.00049896464836,
+      "p95": 17.600000000000364,
+      "dimensions": [
+        1440,
+        900
+      ],
+      "status": {
+        "marks": 0,
+        "shards": 0,
+        "resting": 0,
+        "debris": 0,
+        "sprays": 0,
+        "dust": 0
+      },
+      "grade": 1,
+      "gl": 0
+    }
+  ],
+  "finalMedium": [
+    {
+      "walk": {
+        "fps": 60,
+        "n": 480,
+        "ms": 8000,
+        "p95ms": 17.2,
+        "w": 1440,
+        "h": 900,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 60,
+        "n": 481,
+        "ms": 8017,
+        "p95ms": 17.6,
+        "w": 1440,
+        "h": 900,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    },
+    {
+      "walk": {
+        "fps": 59.83,
+        "n": 718,
+        "ms": 12001,
+        "p95ms": 17.6,
+        "w": 1440,
+        "h": 900,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      },
+      "drive": {
+        "fps": 60,
+        "n": 720,
+        "ms": 12001,
+        "p95ms": 17.6,
+        "w": 1440,
+        "h": 900,
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+      }
+    }
+  ],
+  "finalFalls": {
+    "name": "falls",
+    "n": 481,
+    "ms": 8016.599999999999,
+    "fps": 60.00049896464836,
+    "p95": 17.600000000000364,
+    "dimensions": [
+      1440,
+      900
+    ],
+    "status": {
+      "marks": 0,
+      "shards": 0,
+      "resting": 0,
+      "debris": 0,
+      "sprays": 0,
+      "dust": 0
+    },
+    "grade": 1,
+    "gl": 0
+  },
+  "note": "The walk field in the recorder denotes the default on-foot input, a jog. The 1612-wide recordings predate the adjustment to Medium. The display and HUD sizes were unchanged."
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; frame-src 'none'; font-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08151d">
+<title>ECIV CITY</title>
+<link rel="icon" href="eciv.svg" type="image/svg+xml">
+<link rel="stylesheet" href="coast.css">
+<script defer src="eciv.js"></script>
+</head>
+<body>
+<canvas id="world" aria-label="ECIV CITY game world"></canvas>
+<canvas id="hud" aria-label="ECIV CITY. Press Enter to play, Escape to pause, M for your phone."></canvas>
+<canvas id="still" hidden aria-label="Rendered photograph"></canvas>
+<aside id="photo" hidden aria-label="Photo mode">
+ <header><div class="eyebrow">LENS &nbsp; / &nbsp; 01</div><h1>Photo mode</h1><p>Sun, focus &amp; color</p></header>
+ <fieldset id="lensControls">
+  <label for="sunTime">Time of day <output id="clockValue"></output></label>
+  <input type="range" id="sunTime" min="0" max="23.99" step=".01">
+  <label for="iris">Exposure <output id="evValue"></output></label>
+  <input type="range" id="iris" min="-2" max="2" step=".05" value="0">
+  <label for="lens">Depth of field <output id="lensValue"></output></label>
+  <input type="range" id="lens" min="0" max="1" step=".01" value=".12">
+  <label for="focus">Focus distance <output id="focusValue"></output></label>
+  <input type="range" id="focus" min=".25" max="100" step=".05" value="4.5">
+  <label for="stock">Filter</label>
+  <select id="stock"><option value="0">Natural</option><option value="1">Amber</option><option value="2">Blue hour</option><option value="3">Monochrome</option></select>
+ </fieldset>
+ <div class="keys">Drag to look &nbsp; · &nbsp; Scroll to zoom<br>WASD to fly &nbsp; · &nbsp; Q / E down and up &nbsp; · &nbsp; H hides controls</div>
+ <div class="photoActions"><button id="trace" type="button">Render</button><button id="savePhoto" disabled type="button">Save PNG</button></div>
+ <progress id="developing" max="1" value="0" hidden></progress>
+ <div id="status" role="status"></div>
+ <button id="donePhoto" type="button">Resume game &nbsp; · &nbsp; Esc</button>
+</aside>
+<div id="boot"><img id="wordmark" src="eciv.svg" alt="Eciv City"><div class="boot-place"><small>01 &nbsp; / &nbsp; THE COAST</small><strong>Sunwash Beach</strong><p id="travelTip">Open the city map with N to set a route or fast travel.</p></div><div class="loading"><span>Loading the coast</span><output id="amount">2%</output><progress max="1" value="0.02">Loading</progress></div></div>
+</body>
+</html>
