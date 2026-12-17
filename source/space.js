@@ -37,7 +37,8 @@ export function makeSpace(g){
   g.scene.add(r.root);r.root.updateMatrixWorld(true)
   const dx=a.s?a.d:a.w,dz=a.s?a.w:a.d
   fab.cut.set(a.x,a.z,dx*.5+(roof?1.1:.415),dz*.5+(roof?1.1:.415))
-  fab.band.set(a.y-.008,a.y+(roof?12:a.ceiling+.04))
+  // The tallest tower's decorative crown and mast extend 32 m above its deck.
+  fab.band.set(a.y-.008,a.y+(roof?34:a.ceiling+.04))
   const points=r.points.slice()
   if(!roof)points.push({...r.stairs,kind:'stairs',to:f+1,label:f+1===a.levels?'Stairs to roof':'Stairs up'})
   if(f>0)points.push({...r.down,kind:'stairs',to:f-1,label:'Stairs down'})
@@ -60,6 +61,26 @@ export function makeSpace(g){
   const l=load(b,f)
   focusUntil=g.t+8
   return l
+ }
+ // Stream the same deck used by the lift before the skids reach it.
+ // Keep the exterior flight camera until the pilot steps out.
+ function roofBelow(c){
+  const b=g.solid(c.x,c.z,0,max(.12,c.y-16))?.b
+  if(!b||c.y<b.h)return
+  const l=load(b,b.levels)
+  focusUntil=g.t+.4
+  return l
+ }
+ function stepOntoRoof(b,dest,yaw){
+  const l=load(b,b.levels)
+  change({l,enter:true})
+  setPos(dest,l.a.y,yaw)
+  p.model.visible=true
+ }
+ function boardFromRoof(){
+  change({enter:false})
+  p.roomBound=false
+  g.snap=true
  }
  function change(t){
   const {l,enter}=t
@@ -236,7 +257,7 @@ export function makeSpace(g){
  function cancel(){
   windows.cancel();g.travel=g.inside=null;p.roomBound=false;p.stairField=null;g.fade=0;entry=null;unload()
  }
- return {load,focus,unload,enter,leave,update,solid,breach,dive,travel,doors,toggle,locks,cancel,boom:windows.boom,
+ return {load,focus,roofBelow,stepOntoRoof,boardFromRoof,unload,enter,leave,update,solid,breach,dive,travel,doors,toggle,locks,cancel,boom:windows.boom,
   navigate:windows.navigate,get windowPrompt(){return windows.prompt},get loaded(){return loaded}}
 }
 

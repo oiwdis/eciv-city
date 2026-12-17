@@ -43,7 +43,11 @@ export function shell(g,b,floor,r){
   for(let k of [-1,1]){
    add(k*.58,1.19,-D+4.54,1.13,2.38,.13,0x4c686e)
    add(k*.19,1.1,-D+4.64,.059,.45,.08,0xe2b377)
-   for(let j=0;j<3;j++)add(k*(W-2.5),.67,-D+2+j*2.34,2.27,1.34,1.85,0x737e7e)
+   for(let j=0;j<3;j++){
+    const x=k*(W-2.5),z=-D+2+j*2.34
+    add(x,.67,z,2.27,1.34,1.85,0x737e7e)
+    r.boxes.push({x,z,w:2.27,d:1.85,h:1.34})
+   }
   }
   r.boxes.push({x:0,z:-D+2.3,w:5.5,d:4.44,h:3.2})
  }else for(let [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]]){

@@ -1,6 +1,6 @@
 import {spec,marine,airborne,streetCar} from './motors.js'
 import {newRamps} from './atlas.js'
-import {fly,outside,waterExit,swimPose,seaSurface} from './pilot.js'
+import {fly,outside,waterExit,roofExit,swimPose,seaSurface} from './pilot.js'
 import {dress} from './wardrobe.js'
 import {hasCabin,ejectDriver} from './cabin.js'
 import {reactToHit} from './combat.js'
@@ -87,10 +87,13 @@ export function nearby(g){
  g.site=g.inside?null:sites.slice(0,4).find(s=>dist(p,s)<(s.type==='Repaint'?12:6))
  g.near=null
  let range=Infinity
- if(!g.car&&!g.inside?.f)for(const c of g.cars){
-  if(!c.active||c.indoorId!==g.inside?.b.id||c.damage>=1||c.noEntry||c===g.job?.ride&&g.job.id===3)continue
+ if(!g.car)for(const c of g.cars){
+  if(!c.active||c.damage>=1||c.noEntry||c===g.job?.ride&&g.job.id===3)continue
+  if(g.inside?.roof){
+   if(c.landedRoof!==g.inside.b)continue
+  }else if(g.inside?.f||c.indoorId!==g.inside?.b.id||airborne(c)&&c.y>=.33)continue
   const d=dist(p,c)
-  if(d<(marine(c)?10:airborne(c)?6.5:4.65)&&d<range&&abs(c.speed)<18&&(!airborne(c)||c.y<.33)){g.near=c;range=d}
+  if(d<(marine(c)?10:airborne(c)?6.5:4.65)&&d<range&&abs(c.speed)<18){g.near=c;range=d}
  }
 }
 export function interact(g){
@@ -99,14 +102,14 @@ export function interact(g){
  nearby(g)
  const leaving=!!g.car,c=g.car||g.near
  if(!c)return g.notify('Move closer to a vehicle')
- if(leaving&&airborne(c)&&(c.y>.18||abs(c.speed)>5||!dry(c.x,c.z)))return g.notify('Land and slow down first')
+ if(leaving&&airborne(c)&&!c.landedRoof&&(c.y>.18||abs(c.speed)>5||!dry(c.x,c.z)))return g.notify('Land and slow down first')
  const parts=c.model.userData.parts,car=parts.doors.length>0
  if(!leaving){parts.hero=g.hero||0;parts.look=g.exp?.looks?.[g.hero||0]}
  const door=car?g.auto.doorRoute(c,leaving):null
  if(car&&!door)return g.notify('Both doorways are blocked')
  if(leaving){
-  let dest=door?.dest
-  if(!dest)for(const s of [-1,1]){
+  let dest=c.landedRoof?roofExit(g,c.x,c.z,c.yaw):door?.dest
+  if(!dest&&!c.landedRoof)for(const s of [-1,1]){
    const x=c.x+cos(c.yaw)*s*1.95,z=c.z-sin(c.yaw)*s*1.95
    if(!(g.inside?g.space.solid(x,z,.28):g.solid(x,z,.28))&&dry(x,z)){dest={x,z};break}
   }
@@ -115,6 +118,7 @@ export function interact(g){
   if(abs(c.speed)>18&&!marine(c))g.hurt(14)
   if(g.death)return
   g.car=null;g.flight=g.tap=g.aim=g.fire=false;c.speed=0;c.side=0;c.lean=0;g.sound.fx('exit')
+  if(c.landedRoof)return g.space.stepOntoRoof(c.landedRoof,dest,c.yaw)
   if(streetCar(c)&&c.damage<1){g.garage=parkData(c);g.save()}
   if(!car||c.damage>=1){
    Object.assign(p,dest,{y:g.inside?.a.y||0,speed:0,yaw:c.yaw})
@@ -222,6 +226,7 @@ function entering(g,dt){
   p.model.visible=true;pose(p,'idle',dt)
   return
  }
+ if(c.landedRoof)g.space.boardFromRoof()
  g.car=c;g.yaw=c.yaw;g.pitch=.17;g.swim=false;g.flight=airborne(c);g.sound.fx('enter')
  if(g.flight)g.notify(c.type==='plane'?'W + Shift   Take off    ·    Space   Descend':'Shift   Lift    ·    Space   Descend',4)
  else if(marine(c))g.notify(spec(c.id||c.type).name+'    ·    F   Step off',2.6)
@@ -282,7 +287,7 @@ function walk(g,dt){
    p[axis]+=step
    let stop=(g.inside?g.space.solid(p.x,p.z,.29,p.y+.15):g.solid(p.x,p.z,.29,p.y+.15))||outside(p.x,p.z)
    if(!g.inside&&slope(p.x,p.z)>p.y+.18)stop=true
-   if(!stop&&(!g.inside||!g.inside.f)){
+   if(!stop&&(!g.inside||!g.inside.f||g.inside.roof)){
     const car=blockedCar(g,p.x,p.z,g.inside?.b.id,.242)
     if(car&&dist(p,car)<hypot(ox-car.x,oz-car.z))stop=true
    }

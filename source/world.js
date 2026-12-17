@@ -414,6 +414,7 @@ function updateCars(g,dt){
   if(marine(c))c.y=seaSurface(c.x,c.z,g.t,g.wet)-.03
   else if(!own&&!airborne(c))c.y=c.indoorId!==undefined?.086:0
   m.userData.parts.driverId=c.i*13+7
+  if(c.type==='heli')m.userData.parts.landedRoof=!!c.landedRoof
   m.userData.parts.cabin=own?g.cabin?.pose:null
   if(own){
    m.userData.parts.unoccupied=false

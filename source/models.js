@@ -2033,7 +2033,7 @@ export function vehicle(id='sedan',color,mods={}){
     roll=mix(roll,(bike?-.414:.064)*(lean||steer)*clamp(velocity*.109),mixRate);
     pitch=mix(pitch,acceleration*(bike?.004:.00271),mixRate);
     if(heli){
-      const flying=root.position.y>.15
+      const flying=root.position.y>.15&&!parts.landedRoof
       const rpm=occupied||flying||siren?Math.max(.1,1-damage*damage):0
       spin=(spin+dt*rpm*28)%(PI*2)
       hubs[0].rotation.y=spin;hubs[1].rotation.x=spin*2

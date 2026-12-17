@@ -19,7 +19,8 @@ import {makeAuto} from '../source/auto.js'
 import {makeBanks} from '../source/banks.js'
 import {makeStrike} from '../source/strike.js'
 import {initWorld,dist} from '../source/world.js'
-import {initPlayer,parkData} from '../source/play.js'
+import {initPlayer,parkData,interact,updatePlayer,nearby} from '../source/play.js'
+import {floorData} from '../source/fabric.js'
 
 const stub=new Proxy(function(){return stub},{get:(_,k)=>k===Symbol.toPrimitive?()=>1:stub,set:()=>true})
 globalThis.Path2D=class{}
@@ -108,6 +109,96 @@ function controls(g){
  return {open,menu,item,choose,place,use}
 }
 const pass=label=>console.log('PASS',label)
+function checkRooftops(g){
+ const c=g.cars.find(v=>v.type==='heli'),p=g.player
+ const dt=1/60
+ function frames(count,...keys){
+  g.keys=new Set(keys)
+  for(let i=0;i<count;i++){
+   g.t+=dt;g.frame++
+   updatePlayer(g,dt)
+   g.space.update(dt)
+  }
+ }
+ function approach(b,spot,height=10){
+  g.space.cancel()
+  g.car=c
+  Object.assign(c,spot,{y:Math.min(169,floorData(b,b.levels).y+height),yaw:b.yaw,vy:0,speed:0,landedRoof:null})
+  frames(1)
+ }
+ const buildings=g.city.fabric.buildings
+ const hangar=buildings.find(b=>b.title==='Sora Hangar 1')
+ const roof=floorData(hangar,hangar.levels)
+ approach(hangar,roof.world(0,3),.1)
+ c.speed=10
+ c.vy=-2
+ frames(1,'Space')
+ assert.match(c.roofHint,/Slow down/)
+ assert.ok(c.y>roof.y&&!c.landedRoof)
+ for(const spot of [roof.world(roof.w/2-.2,0),roof.world(0,-roof.d/2+2.3),roof.world(roof.w/2-2.5,-roof.d/2+2)]){
+  approach(hangar,spot)
+  frames(300,'Space')
+  assert.ok(c.y>roof.y&&!c.landedRoof)
+  interact(g)
+  assert.ok(g.car===c&&!g.inside,'no midair exit')
+ }
+ pass('Helicopter rejects fast approaches, roof edges, stair housing and ventilation equipment')
+ for(const b of [hangar,buildings.find(b=>b.site==='skyHome'),buildings.find(b=>b.h===166),
+  buildings.find(b=>b.kind==='block'),buildings.find(b=>b.kind==='villa')]){
+  const a=floorData(b,b.levels)
+  const spot=a.world(0,a.d*.2)
+  approach(b,spot)
+  frames(330,'Space')
+  assert.ok(c.landedRoof===b,b.title+' touchdown')
+  assert.equal(c.y,a.y)
+  assert.equal(c.vy,0)
+  assert.equal(c.damage,0)
+  frames(30,'KeyW','KeyD','Space')
+  assert.equal(dist(c,spot),0)
+  assert.equal(c.yaw,b.yaw)
+  interact(g)
+  frames(2)
+  assert.ok(!g.car&&g.inside?.roof&&g.inside.b===b&&p.model.visible)
+  assert.equal(p.y,a.y)
+  assert.ok(!g.space.solid(p.x,p.z,.29,p.y+.15))
+  const side=a.local(p).x<0?-1:1
+  frames(20,side<0?'KeyA':'KeyD')
+  assert.ok(dist(p,c)>2.5,'walk away from skids')
+  frames(90,side<0?'KeyD':'KeyA')
+  assert.ok(dist(p,c)>1.3,'parked helicopter blocks walking')
+  if(b===hangar){
+   g.actions.travel(0,'lift')
+   frames(60)
+   assert.equal(g.inside.f,0)
+   Object.assign(p,spot)
+   nearby(g)
+   assert.ok(!g.near,'cannot board from underneath the helicopter')
+   g.actions.travel(b.levels,'lift')
+   frames(60)
+   assert.ok(g.inside.roof)
+   Object.assign(p,a.world(-2,a.d*.2))
+  }
+  interact(g)
+  frames(75)
+  assert.ok(g.car===c&&!g.inside&&g.flight&&c.landedRoof===b,'reboard on '+b.title)
+  frames(45,'ShiftLeft')
+  assert.ok(!c.landedRoof&&c.y>a.y+2,'lift off from '+b.title)
+ }
+ pass('Rooftop landing, walking, elevator return, boarding and takeoff on five buildings')
+ approach(hangar,roof.world(0,1))
+ frames(330,'Space')
+ interact(g)
+ assert.ok(g.inside?.roof)
+ g.actions.travel(0,'stairs')
+ frames(80)
+ assert.equal(g.inside.f,0)
+ g.space.leave()
+ assert.ok(!g.inside)
+ g.exp.owned.push('heli')
+ assert.ok(g.life.requestVehicle('heli'))
+ assert.ok(!c.landedRoof&&!c.roofHint&&c.y===0)
+ pass('Stairway to ground level and helicopter redelivery to the airport')
+}
 try{
  const fresh=await boot()
  assert.equal(fresh.grade,1);assert.equal(fresh.blood,true);assert.equal(fresh.hero,0)
@@ -287,6 +378,7 @@ try{
  assert.ok(returned?.active);assert.deepEqual(parkData(returned),parked)
  assert.deepEqual([...storage.keys()],[saveKey])
  pass('Exact save key, feed and mail bounds, reload into second world, stored car and inventory retrieval')
+ checkRooftops(loaded)
 }finally{
  unlinkSync(file);rmdirSync(dir)
 }

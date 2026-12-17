@@ -12,27 +12,71 @@ const boost=k=>k.has('ShiftLeft')||k.has('ShiftRight')
 const wingScan=[[0,0,1],[0,-2.4,.52],[0,3.27,.32],[2.19,0,.64],[-2.19,0,.64],[4.45,0,.54],[-4.45,0,.54]]
 const sledScan=[[0,0,1.26],[0,-1.28,.79],[0,3.12,.59]]
 const vehicleHeight={h:1.7}
+export function roofExit(g,x,z,yaw){
+ for(const side of [-1,1]){
+  const dx=cos(yaw)*side*1.95,dz=-sin(yaw)*side*1.95
+  if(!g.space.solid(x+dx,z+dz,.3))return {x:x+dx,z:z+dz}
+ }
+}
+// Keep both skids and a way out on the deck. The rotor can overhang
+// the parapet, but needs a clear disc around the stair enclosure.
+function clearDeck(g,roof,x,z,yaw){
+ const s=sin(yaw),t=cos(yaw)
+ for(const q of roof.colliders){
+  const dx=max(0,abs(x-q.x)-q.w/2),dz=max(0,abs(z-q.z)-q.d/2)
+  if(q.h>=3&&hypot(dx,dz)<5.35)return false
+ }
+ for(const along of [-1.35,0,1.35]){
+  if(g.space.solid(x+s*along,z+t*along,1.3))return false
+ }
+ return !!roofExit(g,x,z,yaw)
+}
 export function fly(g,dt){
  const c=g.car,p=g.player,k=g.keys,m=spec(c.id||c.type)
- const fixed=c.type==='plane',gas=+k.has('KeyW')-k.has('KeyS'),steer=+k.has('KeyD')-k.has('KeyA')
+ const fixed=c.type==='plane'
  const up=+boost(k)-k.has('Space'),broken=c.damage>=1
+ const roof=!fixed&&g.space?.roofBelow?.(c)
+ const clearance=c.y-(roof?roof.a.y:0)
+ const parked=c.landedRoof&&up<=0
+ const gas=parked?0:+k.has('KeyW')-k.has('KeyS')
+ const steer=parked?0:+k.has('KeyD')-k.has('KeyA')
  const maxV=m.top*(1-.5*c.damage),taxi=c.y<.1
  c.steer=lag(c.steer,steer,dt*(fixed?3.6:5.9))
  const accel=gas*(gas*c.speed<0?22:m.accel)
  const speed=gas?c.speed+dt*accel:lag(c.speed,!fixed||taxi?0:21,dt*(fixed&&!taxi?.42:1.21))
  c.speed=broken?0:clip(speed,fixed?taxi?-5:0:-14,maxV)
  const ratio=clip(abs(c.speed)/maxV)
- const bank=clip(c.y*.68)
+ const bank=clip(clearance*.68)
  const angular=fixed?clip(abs(c.speed)/12,0,1)*(.74-.21*ratio):1.32-.47*ratio
  c.yaw-=dt*c.steer*angular*(fixed&&c.speed<0?-1:1)
  c.lean=lag(c.lean,-c.steer*bank*clip(ratio*1.72),dt*(fixed?3.62:5))
  const lift=fixed?clip((c.speed-15)/7):1
- const target=broken?-23:fixed&&c.speed<15?taxi?0:-6:up>0?(fixed?14:12)*lift:up<0?-(c.y<5?2.2:9):0
- c.vy=lag(c.vy||0,target,dt*(c.y<6?4.4:2.65))
- const maxY=169,altitude=clip(c.y+c.vy*dt,0,maxY)
+ const target=broken?-23:fixed&&c.speed<15?taxi?0:-6:up>0?(fixed?14:12)*lift:up<0?-(clearance<5?2.2:9):0
+ c.vy=lag(c.vy||0,target,dt*(clearance<6?4.4:2.65))
+ const maxY=169
+ let altitude=clip(c.y+c.vy*dt,0,maxY)
  c.flightTilt=lag(c.flightTilt||0,(fixed?.22:.025)*clip(c.vy/12,-.69,1),dt*3.3)
  const a=sin(c.yaw),b=cos(c.yaw)
- const x=c.x-a*c.speed*dt,z=c.z-b*c.speed*dt
+ let x=c.x-a*c.speed*dt,z=c.z-b*c.speed*dt
+ let touchdown=null
+ c.roofHint=''
+ if(roof&&clearance>=0){
+  const clear=clearDeck(g,roof,x,z,c.yaw)
+  const slow=abs(c.speed)<=5
+  c.roofHint=!clear?'Move to clear roof space':!slow?'Slow down to land':'Space   Land on roof'
+  if(clear&&slow){
+   if(altitude<=roof.a.y){
+    altitude=roof.a.y
+    touchdown=roof.b
+   }
+  }else{
+   // Hold above the equipment on an unsafe approach. Never lift a low
+   // pass abruptly or let a lateral move carry the skids into a railing.
+   const hold=min(c.y,roof.a.y+3.35)
+   if(altitude<hold){altitude=hold;c.vy=0}
+   if(clearance<1.6){x=c.x;z=c.z;c.speed=0}
+  }
+ }
  let hit=null
  const boundary=outside(x,z)
  if(!boundary){
@@ -70,8 +114,13 @@ export function fly(g,dt){
   }
  }else{
   c.x=x;c.z=z;c.y=altitude
-  if(c.y<=.01||c.y>=maxY){
-   if(altitude<.01&&c.vy< -4.2){
+  c.landedRoof=touchdown
+  if(c.landedRoof){
+   c.speed=c.lean=c.steer=c.flightTilt=0
+   c.roofHint='F   Step out     Shift   Lift'
+  }
+  if(c.landedRoof||c.y<=.01||c.y>=maxY){
+   if(c.y<maxY&&c.vy< -4.2){
     g.shake=.13;g.sound.fx('crash',.6)
     hurtCar(g,c,.032*(-c.vy-4))
    }
@@ -88,7 +137,8 @@ export function fly(g,dt){
  p.model.visible=false
  if(g.t-g.look>1.1||steer){
   g.yaw=turn(g.yaw,c.yaw,dt*5.8)
-  g.pitch=lag(g.pitch,fixed?.091:.184,dt*2.8)
+  const approaching=roof&&abs(c.speed)<10
+  g.pitch=lag(g.pitch,fixed?.091:approaching?.54:.184,dt*2.8)
  }
 }
 export function waterExit(g,c){

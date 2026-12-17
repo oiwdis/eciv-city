@@ -160,7 +160,7 @@ export function makeLife(g){
    // to the berth rather than leaving the last order stranded offshore.
    const next=g.cars.find(q=>q.id===id&&(q.fleetReturn||q.terminal)&&!q.saga)||g.spawn(id,x,z,yaw,data.color,data.mods)
    if(next.damage>0&&next.model.userData.parts.doors.length)g.auto.reset(next)
-   Object.assign(next,{active:true,x,z,yaw,y:0,speed:0,side:0,lean:0,vy:0,air:0,damage:0,wreck:0,fire:0,alarm:0,hit:0,reserved:true,locked:false,terminal:m.type,fleetReturn:true})
+   Object.assign(next,{active:true,x,z,yaw,y:0,speed:0,side:0,lean:0,vy:0,air:0,damage:0,wreck:0,fire:0,alarm:0,hit:0,reserved:true,locked:false,terminal:m.type,fleetReturn:true,landedRoof:null,roofHint:''})
    pin({...next,name:m.name});return true
   }
   const a=roadAt(loc.x,loc.z)
@@ -259,7 +259,7 @@ export function makeLife(g){
   if(g.flight||g.car?.type==='heli'||g.car?.type==='plane'){
    box(W-256,H-278,230,59,'#07131fef',12)
    caps('Altitude   '+round(g.car?.y||0)+' m',W-240,H-259,'#62eed8',11)
-   txt('Shift   Climb      Space   Descend',W-240,H-237,12,'#fff8ea')
+   txt(g.car?.roofHint||'Shift   Climb      Space   Descend',W-240,H-237,12,'#fff8ea')
   }
   if(g.cyclone){
    const y=g.stars&&g.reporting?204:172

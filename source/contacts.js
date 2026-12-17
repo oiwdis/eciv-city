@@ -14,7 +14,13 @@ export function inVehicle(c,x,z,r=.26){
  return abs(a*t-b*s)<w+r&&abs(a*s+b*t)<l+r
 }
 export function blockedCar(g,x,z,indoor,r=.25){
- for(const c of g.cars)if(c.active&&!marine(c)&&(!airborne(c)||c.y<1.85)&&c.indoorId===indoor&&inVehicle(c,x,z,r))return c
+ for(const c of g.cars){
+  if(!c.active||marine(c))continue
+  if(indoor!==undefined&&g.inside?.roof){
+   if(c.landedRoof!==g.inside.b)continue
+  }else if(c.indoorId!==indoor||airborne(c)&&c.y>=1.85)continue
+  if(inVehicle(c,x,z,r))return c
+ }
 }
 export function beginCars(g){
  for(const c of g.cars){c.fromX=c.x;c.fromZ=c.z;c.fromSpeed=c.speed;c.fromYaw=c.yaw}
