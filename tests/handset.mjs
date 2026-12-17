@@ -69,6 +69,12 @@ function driver(g,W,H){
  }
  return {open,draw,click,p}
 }
+let decoded=0
+globalThis.createImageBitmap=async blob=>{
+ assert.equal(blob.type,'image/jpeg')
+ decoded++
+ return {width:400,height:225}
+}
 for(const [W,H] of [[1000,620],[1280,670],[1280,700],[1320,720],[1360,740],[1360,760],[1450,806],[1512,850],[1680,920],[1900,1008]]){
  const g=game(),{open,draw,click,p}=driver(g,W,H)
  open('phone')
@@ -86,7 +92,10 @@ for(const [W,H] of [[1000,620],[1280,670],[1280,700],[1320,720],[1360,740],[1360
  assert.equal(g.routed,'Mina Voss')
  assert(p.key('Escape'));draw()
  open('mail');draw();click('Mina Voss');draw();click('Call');draw()
- open('feed');draw();p.scroll(1);draw();p.scroll(-1);draw()
+ g.exp.feed[1].photo='cGhvdG8='
+ open('feed');draw();await Promise.resolve()
+ assert(draw().includes('On scene'))
+ p.scroll(1);draw();p.scroll(-1);draw()
  open('money');draw();click('Find ATM');assert.deepEqual(g.waypoint,g.life.atm())
  open('properties');draw();click('Lark House');assert.equal(g.property,1)
  open('delivery');draw();click('Caleta Nib');draw();click('Cancel');assert(!g.delivered)
@@ -108,5 +117,6 @@ for(const [W,H] of [[1000,620],[1280,670],[1280,700],[1320,720],[1360,740],[1360
  assert.equal(g.guide.step,8);assert.equal(g.waypoint.contact,0)
  open('phone');draw();assert.equal(p.key('Escape'),false)
 }
-console.log('PASS '+count+' handset frames at 10 virtual viewport sizes, all job filters, confirmation, acceptance, routing, calls, chat, finance, delivery and property actions')
+assert.equal(decoded,10,'decode each loaded photo once across page turns')
+console.log('PASS '+count+' handset frames at 10 virtual viewport sizes, witness photos, job filters, confirmation, acceptance, routing, calls, chat, finance, delivery and property actions')
 

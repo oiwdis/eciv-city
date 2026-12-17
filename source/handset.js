@@ -72,6 +72,19 @@ export function handset(g,t){
  let L,R,T,B,X,Y,S,D,M,w,H,compact
  let cache=[],clockIn=''
  const likes=new WeakSet()
+ const photos=new WeakMap()
+ function snapshot(item){
+  if(!item.photo||typeof item.photo!=='string'||item.photo.length>160000)return
+  if(!photos.has(item)){
+   photos.set(item,null)
+   // Decode the local save directly. No external image URLs or requests.
+   try{
+    const bytes=Uint8Array.from(atob(item.photo),s=>s.charCodeAt(0))
+    createImageBitmap(new Blob([bytes],{type:'image/jpeg'})).then(img=>photos.set(item,img)).catch(()=>{})
+   }catch{}
+  }
+  return photos.get(item)
+ }
  const first=()=>t.focus(0)
  const reset=(name)=>{
   app=name;sheet=filter=ally=0;current=call=confirm=null;notice='';pageCount=0
@@ -559,22 +572,36 @@ export function handset(g,t){
   pageCount=ceil(rows.length/per)
   const gap=10,band=pageCount>1?44:0
   const items=rows.slice(sheet*per,(sheet+1)*per)
+  const featured=max(0,items.findIndex(item=>item.photo))
   const height=121,hero=min(254,H-band-height*items.length-(items.length-1)*gap)
   let y=T
   items.forEach((item,i)=>{
-   const h=height+(!i?hero:0)
+   const h=height+(i===featured?hero:0)
    box(L,y,w,h,base,16)
    const over=hit(R-54,y+7,44,42,()=>{if(likes.has(item))likes.delete(item);else likes.add(item)})
    const liked=likes.has(item)
    portrait(item.from,L+34,y+33,20)
-   fit(item.from,L+65,y+24,w-140,16,paper,710)
+   fit(item.from,L+65,y+24,w-(item.photo&&i!==featured?206:140),16,paper,710)
    txt(calendar(item,clockIn),L+65,y+44,13,muted,550)
    dot(R-33,y+31,18,over?hover:card)
    icon('heart',R-33,y+31,19,liked?coral:over?mint:muted,liked?3:1.8)
    if(liked)dot(R-19,y+18,4,coral)
    const lineY=y+69
    paragraph(item.text,L+15,lineY,w-30,14,paper,3,17)
-   if(!i){
+   const photo=snapshot(item)
+   if(photo){
+    const large=i===featured,pw=large?w-20:69,ph=large?hero-10:40
+    const x=large?L+10:R-131,top=large?y+height:y+11
+    const scale=max(pw/photo.width,ph/photo.height)
+    c.save();c.beginPath();c.roundRect(x,top,pw,ph,large?12:7);c.clip()
+    c.drawImage(photo,x+(pw-photo.width*scale)/2,top+(ph-photo.height*scale)/2,photo.width*scale,photo.height*scale)
+    c.restore()
+    if(large){
+     box(x+9,top+9,92,24,'#07131fda',7)
+     icon('camera',x+23,top+21,14,mint)
+     txt('On scene',x+36,top+21,11,paper,710)
+    }
+   }else if(i===featured){
     const skyName=item.from==='Ferry desk'?'keys':item.from==='Windowseat'?'night':item.from==='Harbor Ledger'?'port':'beach'
     postal(L+10,y+height,w-20,hero-10,{sky:skyName,kind:'story'},12)
    }

@@ -31,6 +31,7 @@ The release HTML, stylesheet and prebuilt packs remain in `site`. Keep all softw
 | `carContact.js`, `doors.js` | Chassis collision response, panel deformation and doorway access paths |
 | `combat.js` | Pose-aware impacts, held-item effects, ammunition cadence and timed melee events |
 | `world.js`, `play.js` | Population, pursuit, collisions, on-foot movement, driving and actions |
+| `streetlife.js`, `witness-camera.js` | Sidewalk conversations, crowd reactions and bystander photos for Sandwire. Each photo uses one 400 × 225 render from the witness and stays in the local feed. |
 | `air.js`, `effects.js` | Ambient and transient effects |
 | `audio.js` | Sound design and three synthesized music stations |
 | `jobs.js` | Story sequence, races, taxi routes and points of interest |

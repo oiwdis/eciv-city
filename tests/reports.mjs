@@ -4,6 +4,7 @@ import {PerspectiveCamera,Group,Vector3} from '../source/three.module.min.js'
 import {advanceReport,installReports,entry,course,hidden,clearMemory,searchTimer} from '../source/reports.js'
 import {updateWorld,dist,line} from '../source/world.js'
 import {beginCars,wallContact} from '../source/contacts.js'
+import {streetLife} from '../source/streetlife.js'
 let passed=0
 function check(title,test){
  test()
@@ -239,5 +240,64 @@ check('active lobby alert holds three stars and responders stand clear of the do
  g.inside=null;g.banks.active.phase='escape'
  for(let i=0;i<750;i++){g.frame++;g.t+=.02;beginCars(g);updateWorld(g,.02)}
  assert.equal(g.stars,0)
+})
+function crowd(count=1){
+ const g=fixture(),posts=[]
+ g.social={name:n=>'Local '+n.i}
+ g.post=(from,text)=>{const item={from,text};posts.push(item);return item}
+ g.streetLife=streetLife(g)
+ for(let i=0;i<count;i++)g.people.push({...makeActor(i*1.4,59),i,pool:true,guest:false})
+ const run=frames=>{
+  for(let i=0;i<frames;i++){
+   g.t+=.02;g.frame++;updateWorld(g,.02)
+  }
+ }
+ return {g,posts,run,n:g.people[0]}
+}
+check('passersby talk, turn toward a crash and publish one eyewitness post',()=>{
+ const {g,posts,run}=crowd(6)
+ run(2)
+ assert(g.people.some(n=>n.anim==='talk'))
+ g.disturbance={time:g.t+.02,x:4,z:46}
+ run(26)
+ assert.equal(g.people.filter(n=>n.filming).length,3)
+ assert.equal(posts.length,0)
+ run(54)
+ assert.equal(posts.length,1)
+ assert.match(posts[0].from,/Local /)
+ assert.match(posts[0].text,/Crown Center/)
+ assert.equal(g.streetPhoto.item,posts[0])
+ assert.equal(g.streetPhoto.point.x,4)
+ assert.equal(g.stars,0)
+ run(200)
+ assert(!g.people.some(n=>n.filming))
+ g.streetLife.notice('jump',g.player);run(100)
+ assert.equal(posts.length,1)
+ run(850)
+ g.streetLife.notice('jump',g.player);run(100)
+ assert.equal(posts.length,2)
+})
+check('no recording through walls, after injury, during a police call or after recycling',()=>{
+ for(const block of ['wall','hit','call','recycle','inside']){
+  const {g,n,posts,run}=crowd()
+  g.streetLife.notice('fire',g.player);run(24)
+  assert(n.filming)
+  if(block==='wall')g.los=()=>false
+  if(block==='hit')n.hit=.3
+  if(block==='call')g.crime(.3,{observer:n})
+  if(block==='recycle')g.streetLife.forget(n)
+  if(block==='inside')g.inside={room:{people:[]}}
+  run(70)
+  assert.equal(posts.length,0,block)
+  assert(!n.filming,block)
+ }
+})
+check('police, dead actors and bystanders in immediate danger do not film',()=>{
+ const {g,n,run,posts}=crowd()
+ n.z=45
+ g.people.push(makeActor(6,57,'cop'),{...makeActor(2,61),hp:0,dead:2,active:false})
+ g.lastShot=g.t+.02;run(70)
+ assert.equal(posts.length,0)
+ assert(!g.people.some(n=>n.filming))
 })
 console.log('PASS',passed,'report and response scenarios')

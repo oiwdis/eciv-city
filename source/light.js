@@ -56,6 +56,19 @@ void main(){
  captured=mix(captured,mix(moonlight,cloudy*.17,storm),night);
  float sunmask=pow(max(mu,0.),60.);
  c=mix(c,captured,.75*smoothstep(-.03,.112,h)*(1.-sunmask*.43));
+ // Low-angle light catches the cloud bases. Keep the sun's core separate
+ // from the band of peach haze so the silhouette stays readable.
+ float sunset=dusk*(1.-storm), facing=pow(.5+.5*clamp(mu,-1.,1.),3.);
+ float band=exp(-abs(h-.105)*7.);
+ vec3 afterglow=mix(vec3(.17,.086,.33),vec3(1.32,.26,.13),band*(.48+.52*facing));
+ float edge=smoothstep(.41,.62,clouds)*(1.-smoothstep(.62,.79,clouds));
+ c=mix(c,c*.48+afterglow*(.49+.38*shade),sunset*(.87-.45*sunmask));
+ c+=sunset*vec3(1.,.32,.095)*facing*(.78*edge*band+1.48*exp(-h*19.));
+ c+=sunset*vec3(6.,3.4,1.3)*smoothstep(.99968,.99976,mu)*(1.-.84*cover);
+ // Scattered light from the waterfront under the marine cloud layer.
+ float haze=exp(-h*5.)*(.64+.36*clouds);
+ c+=night*haze*mix(vec3(.116,.038,.091),vec3(.027,.081,.17),.5+.5*sin(az*3.))*(1.+.63*storm);
+ c=mix(horizon,c,smoothstep(0.,.045,h));
  // Forward aerosol scattering below the marine inversion.
  c+=sunColor*shine*(.058*pow(max(0.,mu),6.)+dusk*pow(max(0.,mu),26.)*.48)*exp(-h*2.4);
  if(v.y<0.)c=mix(horizon,zenith*.13,smoothstep(0.,.36,-v.y));
@@ -110,7 +123,7 @@ void main(){
    r=mat2(-.737,.676,-.676,-.737)*r;
   }
   c*=max(.54,1.-occ*.134);}
-  if(grade>1.5&&raw.a<.51&&d<60.){
+  if((grade>1.5||wet>.46&&raw.a<.34)&&raw.a<.51&&d<60.){
    vec3 D=reflect(normalize(X),N);
    float stepLen=.13+.008*d;
    vec3 Y=X+D*stepLen*(.5+n);
@@ -123,7 +136,9 @@ void main(){
     if(diff>0.&&diff<stepLen*1.5){
      float margin=1.-smoothstep(.35,.5,max(abs(q.x-.5),abs(q.y-.5)));
      float spec=pow(1.-max(0.,dot(-normalize(X),N)),3.);
-     c=mix(c,texture2D(img,q).rgb,margin*(.11+.4*spec+.23*wet)*(1.-smoothstep(.17,.51,raw.a)));
+     vec3 reflected=texture2D(img,q).rgb;
+     float gloss=1.-smoothstep(.17,.51,raw.a);
+     c=mix(c,reflected,margin*(.11+.4*spec+.23*wet)*gloss*smoothstep(.46,.78,grade>1.5?1.:wet));
      break;
     }
    }
@@ -143,10 +158,10 @@ void main(){
   vec2 shift=e*dot(e,e)*.0038;
   c.r+=.52*(texture2D(img,p+shift).r-raw.r);
   c.b+=.52*(texture2D(img,p-shift).b-raw.b);
-  c+=texture2D(glow,p).rgb*(.135+.31*night);
+  c+=texture2D(glow,p).rgb*(.135+.39*night+.08*dusk);
  }
  // Screen-space shaft integration. Occluded samples include window mullions and leaves.
- if(grade>1.5&&solar.z>0.){
+ if((grade>1.5||grade>.5&&dusk>.32)&&solar.z>0.){
   vec2 delta=solar.xy-p;
   float dist=length(delta),scatter=0.;
   float facing=1.-smoothstep(.12,1.16,dist);
@@ -326,8 +341,23 @@ export function lighting(canvas,scene,camera){
   rainArray.set([x,y,z,x+.1,y-.68,z+.095],i)
  }
  rainGeo.setAttribute('position',new T.BufferAttribute(rainArray,3))
- const rain=new T.LineSegments(rainGeo,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:skyU.t,night:skyU.night,storm:skyU.storm,gale:{value:0}},vertexShader:`uniform float t,gale;void main(){vec3 p=position;float bottom=mod(float(gl_VertexID),2.);p.y=mod(p.y+bottom*.68-t*21.,32.)-bottom*.68;p.x+=(sin((p.z-.095*bottom)*10.+t)*1.5)+gale*(1.22*bottom-.81*p.y+sin(t*.79)*3.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
- fragmentShader:`uniform float storm,night;void main(){gl_FragColor=vec4(vec3(.75,.88,1.)*(1.-.62*night),.36*smoothstep(.58,.84,storm)*storm);}`}))
+ const rain=new T.LineSegments(rainGeo,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:skyU.t,night:skyU.night,storm:skyU.storm,gale:{value:0}},vertexShader:`
+ uniform float t,gale;
+ varying float opacity;
+ void main(){
+  float bottom=mod(float(gl_VertexID),2.);
+  vec3 seed=position-bottom*vec3(.1,-.68,.095);
+  float wind=2.7+gale*14.+sin(t*.8);
+  vec3 p=seed+vec3(t*(2.7+gale*14.)+sin(seed.z+t),-t*(20.+sin(seed.x)*3.),t*.8);
+  // Wrap in world space, including when a car drives through the shower.
+  p=mod(p-cameraPosition+vec3(28.,8.,28.),vec3(56.,32.,56.))-vec3(28.,8.,28.);
+  p+=vec3(wind,-21.,.8)*bottom*(.018+.007*sin(seed.y));
+  float d=length(p);
+  opacity=smoothstep(1.2,5.,d)*(1.-smoothstep(19.,28.,d))*(.25+.75*bottom);
+  gl_Position=projectionMatrix*viewMatrix*vec4(p+cameraPosition,1.);
+ }`,
+ fragmentShader:`uniform float storm,night;varying float opacity;
+ void main(){gl_FragColor=vec4(vec3(.69,.85,1.)*(1.-.52*night),opacity*.47*smoothstep(.58,.94,storm));}`}))
  scene.add(rain)
  function resize(g,state){
   grade=g
@@ -367,7 +397,7 @@ export function lighting(canvas,scene,camera){
   const lightning=g.flash||0
   const fog=scene.fog
   fog.density=.00333+weather*.0049+night*.00042+dusk*.00042
-  fog.color.set(0xb0cee9).lerp(tmp.set(0xffb55d),dusk*.83).lerp(tmp.set(0x7e94a3),weather).lerp(tmp.set(0x334868),night).multiplyScalar(1+lightning)
+  fog.color.set(0xb0cee9).lerp(tmp.set(0xff926c),dusk*.93).lerp(tmp.set(0x7e94a3),weather).lerp(tmp.set(0x384574),night).multiplyScalar(1+lightning)
   // Ease local haze across district boundaries. Nearby surfaces share
   // the same diffuse tint as the sky without tinting the player's HUD.
   const sunPoint=g.photo?camera.position:p,px=sunPoint.x,pz=sunPoint.z
@@ -379,7 +409,7 @@ export function lighting(canvas,scene,camera){
    fog.color.lerp(tmp.set(bias[0]),strength*(1-night)*(zone==='swamp'?.53:.27)*(1-.49*weather))
   }
   skyU.horizon.value.copy(fog.color)
-  skyU.zenith.value.set(0x1769bc).lerp(tmp.set(0x576995),dusk).lerp(tmp.set(0x53616c),weather).lerp(tmp.set(0x0a1329),night)
+  skyU.zenith.value.set(0x1769bc).lerp(tmp.set(0x584484),dusk).lerp(tmp.set(0x53616c),weather).lerp(tmp.set(0x0a1329),night)
   skyU.sunColor.value.set(0xfff2db).lerp(tmp.set(0xff9958),dusk).lerp(tmp.set(0xb5ceff),night)
   hemi.intensity=.84*(1-night*.56)*(1-.4*weather)+lightning
   hemi.color.set(0xc4e0ff).lerp(tmp.set(0xffb985),dusk*.36).lerp(tmp.set(0x88a5ed),night)
@@ -413,10 +443,10 @@ export function lighting(canvas,scene,camera){
   const sx=p.x>gx||gx===-400?1:-1,sz=p.z>gz?1:-1
   const lightZ=gz+(p.z>gz+17?26:p.z<gz-17?-26:0)
   lampPool.position.set(gx+6.75*sx,6.35,lightZ)
-  lampPool.intensity=night*51
+  lampPool.intensity=night*68
   const aisleZ=gz+(Math.abs(p.z-gz)<14?-16:sz*24)
   walkGlow.position.set(gx+11.4*sx,3.25,aisleZ)
-  walkGlow.intensity=night*22
+  walkGlow.intensity=night*32
   lampPool.color.set(bias?.[3]??0xffcb87)
   walkGlow.color.set(bias?.[2]??0x64caff)
   if(bias&&g.city?.illuminate){

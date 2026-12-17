@@ -22,6 +22,7 @@ import {makeCity} from './city.js'
 import {createLibrary} from './library.js'
 import {makeAir} from './air.js'
 import {makeWildlife} from './wildlife.js'
+import {witnessCamera} from './witness-camera.js'
 import {Sound,stations} from './audio.js'
 import {display} from './display.js'
 import {lighting} from './light.js'
@@ -95,6 +96,7 @@ const g={exp,hero:exp.hero,device:0,switchWheel:false,
  }
 }
 let renderer,ui,studio
+let captureWitness
 const loaderProgress=boot.querySelector('progress'),amount=document.querySelector('#amount')
 const tips=['Open the city map with N to set a route or fast travel.','Press L for Afterlight. Your first stop is the Sunwash promenade.','Hold V to choose a courier. Tap V to switch quickly.','Visit your apartment to stash equipment and store a car.']
 const loadTip=document.querySelector('#travelTip')
@@ -107,6 +109,7 @@ function meter(){
 meter()
 async function setup(){
  renderer=lighting(canvas,scene,camera);startMips(renderer)
+ captureWitness=witnessCamera(renderer.renderer)
  const label=boot.querySelector('span'),bar=boot.querySelector('progress')
  const scans=await loadScans(renderer,(n,total)=>{
   label.textContent=n<5?'Lighting the coast':n<12?'Paving the streets':'Fitting street details'
@@ -216,7 +219,7 @@ function render(){
  const p=g.photo?camera.position:g.player,detail=min(2,g.grade)
  avatarWeather(g.wet);renderer.update(g)
  g.space.loaded?.room.refreshLighting?.()
- g.city.update(p.x,p.z,g.t,g.night,g.wet,detail,g.sun)
+ g.city.update(p.x,p.z,g.t,g.night,g.wet,detail,g.sun,g.weather)
  g.pier.update(p.x,p.z,g.t,g.night,g.wet,detail)
  g.labels(p.x,p.z,g.t,g.night)
  g.observation.update(p.x,p.z,g.t+g.spin,g.night,g.wet,detail)
@@ -234,6 +237,7 @@ function render(){
  renderer.draw(g)
  if(head)head.scale.setScalar(1)
  actor.visible=shown
+ if(g.streetPhoto)captureWitness(g).catch(()=>{}) // Keep the text post if readback fails.
 }
 let last=0,paint=true
 function frame(now){

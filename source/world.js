@@ -1,4 +1,5 @@
 import {seaSurface} from './pilot.js'
+import {streetLife} from './streetlife.js'
 import {land,signalAt,districtAt} from './atlas.js'
 import {spec,marine,airborne} from './motors.js'
 import {outer,edgePlace,spawnLane,turnLane,outsideCourse,footEntry,dispatchLane} from './roads.js'
@@ -49,6 +50,7 @@ function separateAppearance(g,n,x,z){
  if(best!==d.avatar)d.changeSkin(best)
 }
 function pedestrian(g,n,first=false){
+ g.streetLife?.forget(n)
  clearMemory(n);n.course=null;n.threat=null
  g.ragdolls?.clear(n);n.recoverAt=0;n.lastImpact=null;n.avoid=0;n.model.visible=false
  const p=g.player
@@ -168,6 +170,7 @@ function collectible(g,x,z,type,i){
 }
 export function initWorld(g){
  buildGrid(g)
+ g.streetLife=streetLife(g)
  g.spawn=(...args)=>createCar(g,...args)
  g.special=(type,x,z,yaw,color)=>{
   const reusable=g.cars.find(c=>c!==g.car&&!c.saga&&c.id===type&&c.purpose==='job')
@@ -208,9 +211,11 @@ export function initWorld(g){
  }
  g.cases.position.set(-150,.06,482);g.cases.visible=false;g.scene.add(g.cases)
  g.heli=vehicle('heli',0x273847);g.heli.visible=false;g.scene.add(g.heli)
- for(let i=0;i<42;i++){
-  const n=actor(i<29?'civilian':i<37?'cop':'rival',i)
-  if(i<29)pedestrian(g,n,true)
+ // Keep the original actor IDs stable, including patrols and pier visitors.
+ const roster=[['civilian',0,29],['cop',29,8],['rival',37,5],['civilian',72,8]]
+ for(const [role,first,count] of roster)for(let i=first;i<first+count;i++){
+  const n=actor(role,i)
+  if(n.pool)pedestrian(g,n,true)
   n.model.visible=false
   g.people.push(n);g.scene.add(n.model)
  }
@@ -265,7 +270,7 @@ export function initWorld(g){
  g.eject=c=>{
   const n=g.people.filter(n=>n.pool&&!n.driver&&n.hp>0&&n!==g.reporting?.actor).sort((a,b)=>dist(b,g.player)-dist(a,g.player))[0]
   if(!n)return
-  g.ragdolls.clear(n);clearMemory(n)
+  g.streetLife.forget(n);g.ragdolls.clear(n);clearMemory(n)
   const driver=c.model.userData.parts?.interior?.driver?.figure?.userData.avatar
   if(driver>=7)n.model.userData.changeSkin(driver)
   n.model.userData.bag=n.model.userData.smoke=false
@@ -378,6 +383,7 @@ function updateCars(g,dt){
    if(c.fire<=0&&!c.wreck){
     if(d<90){
      g.damage?.blast?.(c,7.5)
+     g.streetLife?.notice('fire',c)
      g.sound.fx('explosion',clamp(1-d/95));g.fx.burst('explosion',c.x,c.y+.78,c.z)
      if(own){g.car=null;p.x+=2.45*cos(c.yaw);p.z-=2.45*sin(c.yaw)}
      if(d<8&&!g.ride&&!!g.inside===(c.indoorId!==undefined))blast(g,c,p)
@@ -563,6 +569,7 @@ function updatePeople(g,dt){
   }
   if(n.saga&&g.saga?.actor(n,dt))continue
   let anim='idle',speed=0,yaw=n.yaw
+  const reaction=g.streetLife?.reaction(n)
   if(n.hp<=0)anim='fall'
   else if(n.down>0)anim='fall'
   else if(n.hit>0)anim='hit'
@@ -593,6 +600,11 @@ function updatePeople(g,dt){
      n.cd=1.63+random()*1.35;anim='shoot'
     }
    }
+  }else if(reaction){
+   const {target}=reaction
+   n.filming=reaction.anim==='phone'
+   anim=reaction.anim;yaw=atan2(n.x-target.x,n.z-target.z)
+   rig.lookAtPoint={x:target.x,y:(target.y||0)+1.35,z:target.z}
   }else if(n.home){
    const away=dist(n,n.home)
    if(away>16&&(hidden(g,n.home,1)||dist(p,n.home)>132)&&(hidden(g,n,1)||d>132)){
@@ -608,9 +620,7 @@ function updatePeople(g,dt){
    if(crash&&g.t-crash.time<.66&&dist(n,crash)<12){n.panic=4.2;n.threat=crash}
    if((g.t-g.danger<.52&&d<34)||(g.car&&abs(g.car.speed)>10&&d<7))n.panic=5+random()*5
    const angry=n.angryUntil>g.t,scared=n.scaredUntil>g.t
-   if(n.panic>0&&n.i%8===1&&d>11&&d<34&&!angry&&!n.fight&&n.panic>4.3){
-    n.filming=true;anim='phone';yaw=atan2(n.x-p.x,n.z-p.z)
-   }else if(n.panic>0||angry||scared){
+   if(n.panic>0||angry||scared){
     const threat=n.threat&&g.t-n.threat.time<2.8?n.threat:p
     yaw=atan2(threat.x-n.x,threat.z-n.z)
     if(!scared&&(angry||n.fight||n.i%13===2)&&d<7&&!g.car&&!g.inside&&!g.ride){
@@ -652,7 +662,9 @@ function updatePeople(g,dt){
  if(g.bust>2.6)g.die('Busted')
 }
 export function updateWorld(g,dt){
- advanceReport(g,dt);updateCars(g,dt);police(g,dt);updatePeople(g,dt)
+ advanceReport(g,dt);updateCars(g,dt);police(g,dt)
+ g.streetLife?.update(dt)
+ updatePeople(g,dt)
  const j=g.job,person=g.passenger
  g.cases.visible=j?.id===5&&j.step===2
  person.model.visible=!!j&&(j.id===0||j.id===8)&&!j.step

@@ -357,6 +357,9 @@ try{
  g.t+=1;g.menu='';g.stars=3;life.update(.02);assert.ok(e.feed.some(m=>m.text.includes('3-star')))
  g.clearHeat();g.t+=1;life.update(.02);assert.ok(e.feed.some(m=>m.text.includes('Patrols return')))
  for(let i=0;i<28;i++)g.post('Mina Voss','Testing '+i,true)
+ const witness=g.post('Vale Rell','Caught this near the pier.')
+ witness.photo='cGhvdG8='
+ assert.equal(e.feed[0],witness)
  assert.equal(e.mail.length,18)
  assert.ok(g.save())
  const saved=record(),loaded=world(await boot()),again=controls(loaded)

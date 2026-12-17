@@ -54,6 +54,23 @@ check('player, officer and rival carry one model through every swap, hide it whe
   }
  }
 })
+check('witness holds the phone between both hands while tracking an incident',()=>{
+ const n=actor('civilian'),d=n.model.userData
+ d.filming=true
+ for(const angle of [0,.85,-1.6,2.8]){
+  n.yaw=angle
+  pose(n,'phone',.2)
+  const state=d.holdState()
+  assert.equal(state.id,6)
+  assert(state.dual)
+  for(const limb of d.rig.limbs){
+   const palm=limb.hand.localToWorld(new V(0,-.08,0))
+   assert(palm.distanceTo(state.grip)<.067)
+  }
+ }
+ d.filming=false;pose(n,'walk',.2)
+ assert.equal(d.holdState(),null)
+})
 check('aim is aligned to the target and the animated hand through LOD changes',()=>{
  for(const role of ['player','cop','rival']){
   const n=actor(role),d=n.model.userData

@@ -50,6 +50,7 @@ export function makeLife(g){
   if(list[0]?.text===text)return
   list.unshift({from,text,stamp:('0'+Math.floor(g.hour)).slice(-2)+':'+('0'+Math.floor(g.hour%1*60)).slice(-2)})
   if(list.length>18)list.pop()
+  return list[0]
  }
  if(!e.mail.length)post('Mina Voss','There’s a bag at the ferry landing. Come by Sunwash when you have a minute.',true)
  if(!e.feed.length)post('Loopwatch','The new Luma crossing is open. Look down between the spans for the ferry wake.')

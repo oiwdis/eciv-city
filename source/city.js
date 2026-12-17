@@ -328,7 +328,7 @@ function streetMaterial(uniforms,scans){
       cityUV=vec4(uv*rep,id,position.y+.5);
       cityPos=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
     `);
-    s.fragmentShader=(scans.header||'')+'\nvarying vec3 cityOut; varying vec2 buildingKey; varying vec3 facadeSize; uniform sampler2D roomAtlas,paneMask; flat varying vec2 glassIndex; uniform vec4 opened; uniform vec2 band; varying vec4 cityUV; varying vec3 cityPos; uniform float night,wet,now; uniform sampler2D grainTex;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    s.fragmentShader=(scans.header||'')+'\nvarying vec3 cityOut; varying vec2 buildingKey; varying vec3 facadeSize; uniform sampler2D roomAtlas,paneMask; flat varying vec2 glassIndex; uniform vec4 opened; uniform vec2 band; varying vec4 cityUV; varying vec3 cityPos; uniform float night,wet,now,rainfall; uniform sampler2D grainTex;\n'+s.fragmentShader.replace('#include <map_fragment>',`
       float id=floor(cityUV.z+.5);
       if(cityPos.y>band.x&&cityPos.y<band.y&&all(lessThan(abs(cityPos.xz-opened.xy),opened.zw)))discard;
       float damageCode=0.;
@@ -422,7 +422,7 @@ function streetMaterial(uniforms,scans){
           float lit=step(.2,mod(damageCode,.502));
           if(damageCode>.5){lit*=.46;paint.rgb=interior*.185;}
           vec3 bulb=mix(vec3(1.,.63,.29),vec3(.64,.82,1.),step(.86,lamp));
-          totalEmissiveRadiance+=night*lit*bulb*(.049+interior*(.68+.89*lamp))*(1.-.69*blinds);
+          totalEmissiveRadiance+=night*lit*bulb*(.077+interior*(.79+1.12*lamp))*(1.-.69*blinds);
           totalEmissiveRadiance+=(1.-night)*.087*paint.rgb;
         }else{
           vec2 rainUV=vec2(dot(cityPos,tangent)*.78,cityPos.y*.058);
@@ -468,6 +468,27 @@ function streetMaterial(uniforms,scans){
         vec2 L=dot(A,A)<dot(B,B)?A:B;
         float mirror=exp(-.06*dot(L,L))*(.4+wear.r*speck.r*2.);
         totalEmissiveRadiance+=slick*glint*(refl+night*mirror*vec3(.48,.253,.14));
+        if(slick>.02&&cityOut.y>.9){
+          vec2 along=eye.xz/max(.001,length(eye.xz));
+          // Spread the reflected streetlamp along the viewing direction.
+          vec2 delta=dot(A,A)<dot(B,B)?axis-sign(axis)*vec2(6.75,26.):axis-sign(axis)*vec2(26.,6.75);
+          float across=dot(delta,vec2(-along.y,along.x))+(speck.r-.5)*2.;
+          float streak=exp(-.39*across*across-.004*dot(delta,delta));
+          totalEmissiveRadiance+=night*slick*glint*streak*vec3(1.7,.82,.36)*(.24+speck.a);
+          // Concentric impact rings are fixed to the pavement, with independently
+          // staggered droplets. Water remains glossy after the rain stops.
+          float nearWet=1.-smoothstep(7.,19.,distance(cameraPosition,cityPos));
+          if(rainfall>0.&&nearWet>0.){
+            vec2 cell=cityPos.xz*2.3;
+            vec3 rnd=textureLod(grainTex,(floor(cell)+.5)*.03125,0.).rgb;
+            float age=fract(now*1.62+dot(rnd,vec3(17.,31.,13.)));
+            float radial=length(fract(cell)-.5-(fract(rnd.gb*13.)-.5)*.45);
+            float ring=1.-smoothstep(.01,.06,abs(radial-.29*age));
+            float ripple=ring*(1.-age)*nearWet*rainfall*slick;
+            totalEmissiveRadiance+=ripple*vec3(.036,.068,.092);
+            glossy*=1.-.37*ripple;
+          }
+        }
       }
       if(id==1.){
         float lane=min(abs(g.x),abs(g.y));
@@ -649,13 +670,13 @@ function coast(scene,u,expanded,sky={}){
         float shoal=max(0.,texture2D(shoalDist,.5+p/3072.).r*63.75-1.3);
         blue+=vec3(.044,.164,.096)*(1.-smoothstep(.7,26.,shoal))*(1.-bay)*(.66+.43*a.r);`:''}
         float gold=1.-smoothstep(.04,.48,abs(sunDir.y));
-        sky=mix(sky,vec3(1.,.56,.22),gold*.79);
+        sky=mix(sky,vec3(1.,.38,.23),gold*.84);
         ${expanded?`
         // Match the panorama azimuth and logarithmic encoding of the sky pass.
         float az=atan(R.z,R.x)-atan(sunDir.z,sunDir.x);
         vec2 envUV=vec2(.59473-az*.159155+now*.00019,.5-asin(clamp(abs(R.y),.026,1.))*.31831);
         vec3 day=(exp2(textureLod(marineDay,envUV,2.).rgb*8.)-1.)*vec3(.045,.0804,.145);
-        vec3 warm=(exp2(textureLod(marineGold,envUV+vec2(.00488,0.),2.).rgb*8.)-1.)*vec3(.164,.084,.039);
+        vec3 warm=(exp2(textureLod(marineGold,envUV+vec2(.00488,0.),2.).rgb*8.)-1.)*vec3(.174,.069,.061);
         vec3 storm=(exp2(textureLod(marineStorm,envUV,2.).rgb*8.)-1.)*vec3(.042,.0526,.059);
         vec3 reflection=mix(mix(day,warm,gold),storm,wet);
         sky=mix(sky,min(reflection,vec3(2.4)),.72);
@@ -764,7 +785,7 @@ export function makeCity(scene,scans={},library,expanded=false){
   const fabric=makeFabric(),{points}=fabric;
   const stock=library?.streets(scene,fabric)
   const uniforms={...fabric.uniforms,...scans.uniforms,roomAtlas:{value:interiors()},night:{value:0},wet:{value:0},now:{value:0},
-    grainTex:{value:surfaceNoise()},sunDir:{value:new T.Vector3(.4,.8,.1)}};
+    grainTex:{value:surfaceNoise()},sunDir:{value:new T.Vector3(.4,.8,.1)},rainfall:{value:0}};
   const material=streetMaterial(uniforms,scans), cube=new T.BoxGeometry(1,1,1);
   let stream,region
   const boxes=[], chunks=new Map(), closeCells=new Map(), batch=(x,z)=>{
@@ -812,8 +833,10 @@ export function makeCity(scene,scans={},library,expanded=false){
     if(stream||!stock?.tree(x,z,scale,temp.rotation.y,tree))batch(x,z).trees.push(mat);
     box(x,.092,z,1.05,.062,1.05,0x725642,0,0,true);
   }
+  const bulbs=[]
   function light(x,z,angle){
     const dx=Math.cos(angle),dz=Math.sin(angle);
+    bulbs.push(x+dx*3,7.14,z+dz*3)
     box(x,3.5,z,.135,7,.135,iron,0,0,true);
     box(x,.63,z,.31,1.26,.31,0x505253,0,0,true);
     beam([x,6.48,z],[x+dx*1.55,7.3,z+dz*1.55],.106);
@@ -1873,6 +1896,31 @@ export function makeCity(scene,scans={},library,expanded=false){
   }
   stock?.finish()
 
+  // A single depth-tested draw for haze around the actual lamp heads.
+  const glowGeo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1))
+  glowGeo.setAttribute('bulb',new T.InstancedBufferAttribute(new Float32Array(bulbs),3))
+  glowGeo.instanceCount=bulbs.length/3
+  const glow=new T.Mesh(glowGeo,new T.ShaderMaterial({
+    uniforms:{night:uniforms.night,rainfall:uniforms.rainfall},
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`attribute vec3 bulb;uniform float night,rainfall;varying float power;varying vec2 offset;
+    void main(){
+      vec4 center=viewMatrix*vec4(bulb,1.);
+      float d=length(center.xyz);
+      power=night*(1.-smoothstep(48.,86.,d));
+      offset=position.xy*2.;
+      center.xy+=offset*(1.24+.017*d+rainfall*.72);
+      gl_Position=projectionMatrix*center;
+    }`,
+    fragmentShader:`varying float power;varying vec2 offset;
+    void main(){
+      float r=length(offset);
+      float halo=exp(-5.8*r)*.65+exp(-32.*r)*2.4;
+      gl_FragColor=vec4(1.,.59,.26,power*halo*(1.-smoothstep(.7,1.,r)));
+    }`
+  }))
+  glow.frustumCulled=false;scene.add(glow)
+
   // Split static geometry into cells. Every cell and detail tier has independent
   // bounds, so the render and shadow cameras can cull them separately.
   const {palms,leaves}=makePalms(scans,uniforms)
@@ -1912,7 +1960,9 @@ export function makeCity(scene,scans={},library,expanded=false){
     nearLayers.push({x:cell.x,z:cell.z,mesh});
   }
   closeCells.clear();
-  function update(x,z,t,night,wet,preset,sunDir){
+  function update(x,z,t,night,wet,preset,sunDir,weather=0){
+    glow.visible=night>.01
+    uniforms.rainfall.value=T.MathUtils.smoothstep(weather,.58,.92)
     seaUpdate(x,z,preset)
     stream?.update(x,z,preset)
     region?.update(x,z,t,night,wet,preset,sunDir)

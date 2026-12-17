@@ -290,12 +290,28 @@ function attachProps(root,rig){
     if(!object)return
     copyPose()
     const phone=id===6,bat=id===1,reload=action==='reload',aim=action==='aim'||action==='shoot'||data.kick>=.99
+    if(phone&&data.filming){
+      // Bring the phone up to eye level. Grip its lower corners from opposite
+      // sides so the hands stay together without covering the rear camera.
+      dual=true
+      itemPos.set(.032,.163+.009*Math.sin(2*t),-.42).add(shoulders)
+      itemRotation.setFromEuler(angles.set(-.058,.016*Math.sin(t*1.4),.018))
+      for(const [i,s] of [[0,-1],[1,1]]){
+        palm.set(s*.072,-.094,.037).applyQuaternion(itemRotation).add(itemPos)
+        wrist.copy(itemRotation).multiply(toward.setFromEuler(angles.set(2.62,0,-s*.38)))
+        reach(i,wrist,palm)
+      }
+      handToCenter.compose(itemPos.applyQuaternion(inverse),itemRotation.premultiply(inverse),one)
+      object.matrix.copy(local).multiply(handToCenter)
+      object.matrixWorldNeedsUpdate=true
+      return
+    }
     if(phone||bat){
       if(phone){
         const {arm,elbow,hand}=limbs[1]
         itemRotation.copy(arm.quaternion).multiply(elbow.quaternion).multiply(hand.quaternion).invert()
         itemPos.set(-.036,.033,-.017).applyQuaternion(itemRotation)
-        itemRotation.multiply(toward.setFromEuler(angles.set(data.filming?-.102:-.461,-.022,.021)))
+        itemRotation.multiply(toward.setFromEuler(angles.set(-.461,-.022,.021)))
       }else{
         itemPos.copy(grip)
         itemRotation.setFromEuler(angles.set(action==='punch'?-.76-punch*.69:-.67,0,-.22))

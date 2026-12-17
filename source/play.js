@@ -400,7 +400,10 @@ function drive(g,dt){
   allRamps.forEach(([rx,rz],i)=>{
    if(abs(c.x-rx)<2.7&&abs(c.z-rz)<5&&cos(c.yaw)>.52&&!c.air){
     c.y=(rz+5-c.z)*.23;ramp=true
-    if(c.y>2.3-absV*dt*.28&&v>9){c.air=5+v*.16;c.stunt=i;c.takeoff=c.z}
+    if(c.y>2.3-absV*dt*.28&&v>9){
+     c.air=5+v*.16;c.stunt=i;c.takeoff=c.z
+     g.streetLife?.notice('jump',c)
+    }
    }
   })
   if(!ramp&&c.y>.1&&!c.air)c.air=-.14
