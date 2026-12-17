@@ -235,6 +235,7 @@ export function makeAuto(g){
   if(g.car===c||g.car===b){
    g.shake=max(g.shake||0,min(.58,hit.relative*.016))
    if(c.cop||b.cop)g.crime(.67)
+   else g.enforce?.crash(g.car===c?b:c,hit.relative,point)
    if(hit.relative>5)g.sound.fx('horn',.67)
   }
   return true

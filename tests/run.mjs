@@ -1,7 +1,7 @@
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 let failed=false
-const suites=['contacts','vehicles','combat','ragdoll','locomotion','ui-jobs','ui-input','map-ui','handset','auto-test','auto-lod','room-nav','rooms-determinism','avatars','library','photo','junction','places','polish','reports','banks','social','crew','shards','crossing','cabin','window-rays','motors','saga','region','life']
+const suites=['contacts','vehicles','combat','ragdoll','locomotion','ui-jobs','ui-input','map-ui','handset','auto-test','auto-lod','room-nav','rooms-determinism','avatars','library','photo','junction','enforce','places','polish','reports','banks','social','crew','shards','crossing','cabin','window-rays','motors','saga','region','life']
 for(const name of suites){
  console.log('\n--- '+name+' ---')
  const r=spawnSync(process.execPath,[fileURLToPath(new URL('./'+name+'.mjs',import.meta.url))],{stdio:'inherit'})

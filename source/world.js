@@ -6,6 +6,7 @@ import {land,districtAt} from './atlas.js'
 import {spec,marine,airborne} from './motors.js'
 import {outer,edgePlace,spawnLane,outsideCourse,footEntry,dispatchLane} from './roads.js'
 import {installReports,advanceReport,clearMemory,course,entry,hidden,searchTimer} from './reports.js'
+import {installEnforcement} from './enforce.js'
 import {street,slope} from './ground.js'
 import {impactPeople,blockedCar,knock,blast,wallContact} from './contacts.js'
 import {pierPoint,onPier} from './wheel.js'
@@ -199,6 +200,8 @@ export function initWorld(g){
  for(let i=0;i<5;i++){
   const c=createCar(g,i>=3?'response':'cruiser',0,0,0,i>=3?0x284254:0xeff4f3)
   c.cop=true;c.active=false
+  // Two cruisers work the streets in ordinary traffic while there is no heat.
+  if(i<2){c.beat=true;c.retry=6+i*14}
  }
  g.passenger=actor('civilian',52)
  g.passenger.model.visible=false;g.scene.add(g.passenger.model)
@@ -285,18 +288,18 @@ export function initWorld(g){
   return n
  }
  installReports(g)
+ installEnforcement(g)
  g.clearHeat=()=>{
-  g.reporting=null;g.unseenUntil=g.reportStoppedUntil=g.searchLimit=g.searchPeak=0
+  g.reporting=null;g.ticket=null;g.unseenUntil=g.reportStoppedUntil=g.searchLimit=g.searchPeak=0
   g.stars=0;g.heat=0;g.search=0;g.bust=0;g.since=0;g.dispatch=0
-  for(const c of g.cars)if(c.cop){c.active=c.model.visible=false}
+  for(const c of g.cars)if(c.cop){c.active=c.model.visible=c.traffic=c.idle=false;if(c.beat)c.retry=g.t+18+random()*22}
   for(const n of g.people)if(n.role==='cop'&&!n.beat&&n.hp>0){g.ragdolls.clear(n);n.active=n.model.visible=false}
   g.heli.visible=false
  }
 }
-function patrol(g,c,d,dt){
+function patrol(g,c,d,dt,spot=g.last,top=17+g.stars*3.1){
  if(d>160){c.active=false;c.model.visible=false;return}
- if(c.block||!g.stars||!g.last){c.speed=0;return}
- const spot=g.last
+ if(c.block||!spot){c.speed=0;return}
  if(!c.track||dist(spot,c.track)>8){
   c.track={x:spot.x,z:spot.z}
   c.path=outer(c)||outer(c.track)?outsideCourse(c,c.track):course(c,c.track)
@@ -310,7 +313,7 @@ function patrol(g,c,d,dt){
  const gap=dist(c,q)
  const remaining=c.path.length>1?max(9,gap*.74):max(0,gap-6.5)
  // Stop on the road, even when the last reported location is off the grid.
- const speed=min(remaining*1.65,17+g.stars*3.1)*clamp(cos(c.yaw-steering)+.15,.14,1)
+ const speed=min(remaining*1.65,top)*clamp(cos(c.yaw-steering)+.15,.14,1)
  c.speed=mix(c.speed,speed,dt*(speed>c.speed?2.25:6))
  const x=c.x-sin(c.yaw)*c.speed*dt,z=c.z-cos(c.yaw)*c.speed*dt
  if(dry(x,z)&&!wallContact(g,c,x,z)){c.x=x;c.z=z}
@@ -329,6 +332,7 @@ function updateCars(g,dt){
  for(const c of g.cars){
   const d=dist(p,c),own=c===g.car
   if(c.pool&&!own&&!c.reserved&&!c.traffic&&(d>155||!c.active)&&c!==g.entry?.c&&!(c.retry>g.t))resetTraffic(g,c)
+  if(c.beat&&c.cop&&!own&&!g.stars&&g.ticket?.car!==c&&c!==g.entry?.c)beat(g,c,d)
   if(!c.active||c.indoorId!==undefined&&g.space?.loaded?.b.id!==c.indoorId&&c.damage<1){c.model.visible=false;continue}
   c.hit-=dt;c.alarm-=dt
   if(c.alarm>0&&g.t%.67<dt)g.sound.fx('alarm',clamp(1-d/45))
@@ -348,9 +352,19 @@ function updateCars(g,dt){
 
     c.wreck=1
    }
-   if(c.wreck&&c.fire<-15){if(c.pool)resetTraffic(g,c);else if(c.cop)c.active=false}
+   if(c.wreck&&c.fire<-15){if(c.pool)resetTraffic(g,c);else if(c.cop){c.active=false;c.retry=g.t+40}}
   }else if(!own&&c!==g.entry?.c){
-   if(c.cop)patrol(g,c,d,dt)
+   if(c.cop){
+    const stop=g.ticket?.car===c?g.ticket:null
+    if(stop?.phase==='pull')patrol(g,c,d,dt,stop.spot,25)
+    else if(!stop&&c.beat&&!g.stars&&c.traffic){
+     if(!driveTraffic(g,c,dt)){c.active=c.traffic=false;c.retry=g.t+5}
+    }else if(stop||!g.stars)c.speed=mix(c.speed,0,dt*6)
+    else{
+     if(c.traffic)c.axis=c.flow
+     c.traffic=c.idle=false;patrol(g,c,d,dt)
+    }
+   }
    else if(c.traffic){
     if(d>175||!driveTraffic(g,c,dt))resetTraffic(g,c)
    }
@@ -361,7 +375,8 @@ function updateCars(g,dt){
    g.fx.burst('smoke',c.x-sin(c.yaw),c.y+.89,c.z-cos(c.yaw),c.wreck?.44:1)
    if(c.damage>.83&&!c.wreck)g.fx.burst('fire',c.x-sin(c.yaw),c.y+.85,c.z-cos(c.yaw))
   }
-  if(c.cop&&c.damage<1)g.siren=max(g.siren,clamp(1-d/79))
+  const lit=c.cop&&(!c.beat||g.stars>0||g.ticket?.car===c&&g.ticket.phase==='pull')
+  if(lit&&c.damage<1)g.siren=max(g.siren,clamp(1-d/79))
   if(d<headDist&&c.traffic){headDist=d;g.headCar=c}
   if(!own&&!marine(c)&&!airborne(c)&&c.active&&c.damage<1&&d<144){
    for(const a of g.cars)if(a.i>c.i&&a.active&&a!==g.car&&a.indoorId===c.indoorId&&!marine(a)&&!airborne(a)&&abs(a.x-c.x)<6&&abs(a.z-c.z)<6){
@@ -386,7 +401,18 @@ function updateCars(g,dt){
   }
   m.position.set(c.x,c.y,c.z)
   m.rotation.set(c.flightTilt??((c.air||0)*.016+(marine(c)?.034*sin(g.t*2):0)),c.yaw,c.lean*(airborne(c)?.44:.052),'YXZ')
-  if(d<48||g.frame%4===c.i%4)m.userData.drive(g.t,c.speed,c.steer,c.damage,g.night,c.cop||c.alarm>0,c.lean,g.weather,own?2:m.userData.parts.unoccupied?0:c.driver||c.cop||c.traffic||c.reserved&&abs(c.speed)>.02?1:0)
+  if(d<48||g.frame%4===c.i%4)m.userData.drive(g.t,c.speed,c.steer,c.damage,g.night,lit||c.alarm>0,c.lean,g.weather,own?2:m.userData.parts.unoccupied?0:c.driver||c.cop||c.traffic||c.reserved&&abs(c.speed)>.02?1:0)
+ }
+}
+// Keep a beat cruiser circulating near the player. Away from the action it
+// is withdrawn for a while, so patrols come and go rather than shadowing.
+function beat(g,c,d){
+ if(c.active&&!c.wreck&&(d>170||c.idle&&(d>90||hidden(g,c)))){
+  c.active=c.traffic=c.idle=false;c.model.visible=false;c.retry=g.t+12+random()*26
+ }else if(!c.active&&!(c.retry>g.t)){
+  c.track=null;c.path=[];c.block=false;c.idle=false
+  resetTraffic(g,c)
+  if(!c.active)c.retry=g.t+3
  }
 }
 function sendOfficer(g,spot){
@@ -620,7 +646,7 @@ function updatePeople(g,dt){
  if(g.bust>2.6)g.die('Busted')
 }
 export function updateWorld(g,dt){
- advanceReport(g,dt);updateCars(g,dt);police(g,dt)
+ advanceReport(g,dt);updateCars(g,dt);police(g,dt);g.enforce?.update(dt)
  g.streetLife?.update(dt)
  updatePeople(g,dt)
  const j=g.job,person=g.passenger

@@ -195,7 +195,7 @@ export function instruments(g,t,chart,story){
    const r=g.ride
    fit(g.inside?.title||(r?(g.t<r.start?'Boarding':g.t>=r.end?'Disembarking':'Free look   ·   '+ceil(r.end-g.t)+' seconds'):'M   Phone     J   Jobs     L   Afterlight'),45,76,315,15,paper,650)
   }
-  if(tracked||g.stars||g.fire||g.car||g.hitTime>0||g.aim||p.speed>.1||g.entry||g.weapon||g.reload||g.t<g.msgUntil||g.reporting||g.money!==current)lastAction=g.t
+  if(tracked||g.stars||g.fire||g.car||g.hitTime>0||g.aim||p.speed>.1||g.entry||g.weapon||g.reload||g.t<g.msgUntil||g.reporting||g.ticket||g.money!==current)lastAction=g.t
   c.save()
   if(g.idleFade&&!g.reduceMotion)c.globalAlpha*=1-.21*ease((g.t-lastAction-6)/1.1)
   radar(W,H);state(W);instrument(W,H);c.restore()
@@ -203,7 +203,7 @@ export function instruments(g,t,chart,story){
   if(g.message&&g.msgUntil>g.t&&!story.titleActive&&g.message!==g.inside?.title){
    const s=g.message,v=g.msgUntil-g.t,w=min(472,W-(g.inbox?.until>g.t?665:535),max(204,s.length*8.5+64))
    const lower=tracked||g.inside||g.ride||g.t-g.startedAt<17
-   const lo=lower&&g.inbox?.until>g.t?390:25,hi=W-((g.reporting||g.stars||g.cyclone)?255:25)
+   const lo=lower&&g.inbox?.until>g.t?390:25,hi=W-((g.reporting||g.ticket||g.stars||g.cyclone)?255:25)
    const x=max(lo,min((W-w)/2,hi-w)),y=lower?124:38
    c.save();c.globalAlpha*=g.reduceMotion?1:min(1,v*5)
    box(x,y,w,46,bg,13);icon('info',x+24,y+23,20,mint);fit(s,x+44,y+23,w-59,15,paper,670);c.restore()

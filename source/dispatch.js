@@ -39,8 +39,25 @@ export function dispatch(g,t){
    tag(x,y,o.id===10?'chat':'job',hi)
   }
  }
+ // A traffic stop: the reason, the fine and how long the player has held still.
+ function ticket(W,H,x,y){
+  const k=g.ticket
+  if(k?.phase!=='pull')return 0
+  box(x,y,220,66,ink,12)
+  icon('police',x+23,y+21,17,coral)
+  txt('Pull over',x+42,y+21,15,paper,695)
+  fit(cash(k.fine),x+205,y+21,70,14,gold,730,'right')
+  fit(k.reason,x+15,y+41,190,12,mute,620)
+  box(x+15,y+54,190,4,edge,2);box(x+15,y+54,190*Math.min(1,Math.max(k.still/2.6,k.wait/10)),4,gold,2)
+  const c=k.car
+  if(c?.model.visible&&g.project){
+   const v=g.project(c.x,(c.y||0)+2.4,c.z)
+   if(v.z<1&&Math.abs(v.y)<.64&&Math.abs(v.x)<.92)tag((v.x+1)*W*.5,(1-v.y)*H*.5,'police',coral,true)
+  }
+  return 74
+ }
  function report(W,H){
-  const r=g.reporting,x=W-246,y=g.stars?145:108
+  const r=g.reporting,x=W-246,y=(g.stars?145:108)+ticket(W,H,W-246,g.stars?145:108)
   if(r){
    box(x,y,220,51,ink,12)
    icon('call',x+23,y+21,17,coral)

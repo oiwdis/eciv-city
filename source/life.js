@@ -122,7 +122,7 @@ export function makeLife(g){
   return true
  }
  function travel(i){
-  if(g.job||g.saga?.active||g.guide||g.stars||g.reporting||g.banks?.active||g.car||g.entry||g.ride||g.death||g.rest||g.travel||g.swim||g.ragdolls.has(p))return say('Travel on foot in free roam, clear of pursuit')
+  if(g.job||g.saga?.active||g.guide||g.stars||g.reporting||g.ticket||g.banks?.active||g.car||g.entry||g.ride||g.death||g.rest||g.travel||g.swim||g.ragdolls.has(p))return say('Travel on foot in free roam, clear of pursuit')
   const q=districts[i]
   if(!q)return
   // Stop on the pavement next to a junction, outside crossing traffic.

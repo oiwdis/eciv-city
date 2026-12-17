@@ -32,6 +32,7 @@ The release HTML, stylesheet and prebuilt packs remain in `site`. Keep all softw
 | `combat.js` | Pose-aware impacts, held-item effects, ammunition cadence and timed melee events |
 | `world.js`, `play.js` | Population, pursuit, collisions, on-foot movement, driving and actions |
 | `traffic.js` | Driver behaviour, lane changes, pedestrian yielding and turns using the signal clock in `atlas.js` |
+| `enforce.js` | Two beat cruisers in ordinary traffic. One that sees a red light, speeding or ramming pulls the player over. Stopping pays the fine. Driving off starts a one-star pursuit. |
 | `streetlife.js`, `witness-camera.js` | Sidewalk conversations, crowd reactions and bystander photos for Sandwire. Each photo uses one 400 × 225 render from the witness and stays in the local feed. |
 | `air.js`, `effects.js` | Ambient and transient effects |
 | `audio.js` | Sound design and three synthesized music stations |
