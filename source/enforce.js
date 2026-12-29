@@ -81,14 +81,17 @@ export function installEnforcement(g){
  function flee(message){
   g.ticket=null
   g.alert(1,g.player)
+  g.streetLife?.notice('flee',g.car||g.player)
   g.notify(message,3)
  }
  function issue(t){
   const paid=min(max(0,g.money||0),t.fine)
   g.money-=paid
-  g.tickets=(g.tickets||0)+1
+  g.tickets??={count:0,fines:0}
+  g.tickets.count++;g.tickets.fines+=paid
   t.phase='done';t.until=g.t+3.2
   g.sound.fx('pay')
+  g.streetLife?.notice('stop',g.car||g.player)
   g.notify(paid<t.fine?'Ticket  ·  '+t.reason+'  ·  paid $'+paid+' of $'+t.fine:'Ticket paid  ·  '+t.reason+'  ·  $'+t.fine,3.6)
   g.save?.()
  }

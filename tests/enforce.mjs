@@ -20,6 +20,8 @@ function fixture(){
   ragdolls:{has:()=>false,clear(){}},sound:{fx(){}},auto:{reset(){},update(){},collide(){return false}},
   notify(s){notes.push(s)},enemy(){},clearHeat(){this.stars=this.heat=this.search=0;this.ticket=null},save(){this.saved=true}}
  g.notes=notes
+ g.incidents=[]
+ g.streetLife={notice(kind,at){g.incidents.push([kind,at])},update(){},forget(){}}
  installReports(g)
  installEnforcement(g)
  return g
@@ -90,7 +92,9 @@ check('a beat cruiser pulls the player over and stopping pays the fine',()=>{
  roll(g,2)
  assert.equal(g.ticket.phase,'done')
  assert.equal(g.money,500-FINES.red)
- assert.equal(g.tickets,1)
+ assert.deepEqual(g.tickets,{count:1,fines:FINES.red})
+ assert.deepEqual(g.incidents.map(e=>e[0]),['stop'])
+ assert.equal(g.incidents[0][1],car)
  assert(g.saved)
  assert.equal(g.stars,0)
  // The cruiser pulls back into its lane afterwards.
@@ -109,6 +113,7 @@ check('a short wallet pays what it can',()=>{
  roll(g,3)
  assert.equal(g.money,0)
  assert(g.notes.at(-1).includes('paid $25 of $60'))
+ assert.deepEqual(g.tickets,{count:1,fines:25})
 })
 check('waiting at the roadside counts even if the cruiser cannot reach',()=>{
  const g=fixture(),c=cruiser(g),car=playerCar(g,40)
@@ -129,6 +134,8 @@ check('driving away from the stop starts a pursuit',()=>{
  assert.equal(g.stars,1)
  assert(g.notes.includes('Failed to stop for police'))
  assert.equal(g.money,500)
+ assert.deepEqual(g.incidents.map(e=>e[0]),['flee'])
+ assert.equal(g.tickets,undefined)
 })
 check('repeat offences during a stop escalate',()=>{
  const g=fixture(),c=cruiser(g),car=playerCar(g,40)

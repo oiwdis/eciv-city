@@ -42,9 +42,9 @@ press(4);press(0);assert.equal(g.menu,'')
 attached=false;press(9);assert.equal(g.menu,'')
 attached=true;press(9);assert.equal(g.menu,'pause')
 console.log('PASS mock standard controller, D-pad, stick, shoulders, A/B, Start, settings adjustment and disconnect')
-g.kills={humans:13,animals:9}
+g.kills={humans:13,animals:9};g.tickets={count:4,fines:1250}
 ui.key('KeyJ');draw();assert.equal(g.menu,'stats')
-for(const label of ['TOTAL KILLS','22','HUMANS','13','ANIMALS','9'])assert.ok(labels.includes(label),label)
+for(const label of ['KILLS','22','HUMANS','13','ANIMALS','9','TICKETS','4','FINES','$1,250'])assert.ok(labels.includes(label),label)
 ui.key('Escape');draw();ui.key('KeyS');draw();assert.equal(g.menu,'settings')
 ui.key('Escape');draw();ui.key('KeyN');draw();assert.equal(g.menu,'map')
 ui.key('Escape');draw();ui.key('Enter');assert.equal(g.menu,'')

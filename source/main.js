@@ -52,6 +52,7 @@ const exp=expansionState(saved)
 const count=value=>Number.isSafeInteger(value)&&value>=0?value:0
 const g={exp,hero:exp.hero,device:0,switchWheel:false,
  kills:{humans:count(saved?.kills?.humans),animals:count(saved?.kills?.animals)},
+ tickets:{count:count(saved?.tickets?.count),fines:count(saved?.tickets?.fines)},
  uiScale:clamp(Number(saved?.uiScale)||1,.8,1.3),subtitleScale:[1,1.2,1.4].includes(saved?.subtitleScale)?saved.subtitleScale:1,
  colorblind:!!saved?.colorblind,idleFade:saved?.idleFade!==false,reduceMotion:!!saved?.reduceMotion,invertY:!!saved?.invertY,
  reloadWorld(mode){
@@ -79,7 +80,7 @@ const g={exp,hero:exp.hero,device:0,switchWheel:false,
   try{
    exp.styles[g.hero]=g.outfit
    const data={played:g.hasSave,exp,version:3,completed:g.completed,introDone:g.introDone,bankCooldowns:g.banks?.cooldowns||saved?.bankCooldowns||{}}
-   for(const k of ['progress','bank','money','clips','reserve','outfit','garage','found','jumps','fares','kills',...options])data[k]=g[k]
+   for(const k of ['progress','bank','money','clips','reserve','outfit','garage','found','jumps','fares','kills','tickets',...options])data[k]=g[k]
    localStorage.setItem(key,JSON.stringify(data));return true
   }catch{g.notify('Local saving unavailable');return false}
  },

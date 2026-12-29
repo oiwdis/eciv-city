@@ -6,7 +6,9 @@ const captions={
  fire:['Felt the heat from across the street. Give this block some space.', 'That car just went up in flames. Stay clear.'],
  shots:['Was walking home when the shots started. Heading inside.', 'Heard gunfire down the block. Everybody ducked.'],
  chase:['Lost count of the sirens going past me.', 'That driver has the whole patrol on their tail.'],
- jump:['All four wheels off the ground. Did anyone else see that?', 'I looked up and there was a car in the air.']
+ jump:['All four wheels off the ground. Did anyone else see that?', 'I looked up and there was a car in the air.'],
+ stop:['Someone just got pulled over right outside the cafe. Lights and everything.', 'Watching a driver get a ticket. Slow down, people.'],
+ flee:['Cruiser lit them up and they just floored it.', 'That driver did not stop for the patrol car. At all.']
 }
 
 // One street incident at a time. The crowd and the police call are independent.
@@ -28,7 +30,7 @@ export function streetLife(g){
   const point={x:at.x,z:at.z,y:at.y||0}
   const crowd=g.people.filter(n=>eligible(n,point,kind)).sort((a,b)=>distance(a,point)-distance(b,point))
   if(!crowd.length)return
-  event={kind,start:g.t,until:g.t+4.8,point,follow:kind==='chase'||kind==='jump'?at:null}
+  event={kind,start:g.t,until:g.t+4.8,point,follow:kind==='chase'||kind==='jump'||kind==='flee'?at:null}
   observers.clear()
   for(const [i,n] of crowd.slice(0,5).entries()){
    observers.set(n,{raise:g.t+.15+i*.13,filmed:0,watch:i>=3})

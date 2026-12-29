@@ -204,6 +204,11 @@ try{
  assert.deepEqual(fresh.kills,{humans:0,animals:0})
  save({kills:{humans:-1,animals:'42'}})
  assert.deepEqual((await boot()).kills,{humans:0,animals:0})
+ assert.deepEqual(fresh.tickets,{count:0,fines:0})
+ save({tickets:{count:3,fines:180}})
+ assert.deepEqual((await boot()).tickets,{count:3,fines:180})
+ save({tickets:{count:-2,fines:'9'}})
+ assert.deepEqual((await boot()).tickets,{count:0,fines:0})
  assert.equal(fresh.grade,1);assert.equal(fresh.blood,true);assert.equal(fresh.hero,0)
  assert.equal(fresh.outfit,0);assert.equal(fresh.money,350)
  for(const grade of [0,1,2,3]){save({grade});assert.equal((await boot()).grade,grade)}
